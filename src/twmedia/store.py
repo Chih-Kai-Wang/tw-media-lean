@@ -30,7 +30,7 @@ class Store:
     def __init__(self, root: Path = DATA_DIR):
         self.root = root
         (root / "raw").mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(root / "state.sqlite", check_same_thread=False, timeout=30)
+        self._db = sqlite3.connect(root / "state.sqlite", check_same_thread=False, timeout=300)  # vm_sync merges can hold the lock for minutes
         # WAL: readers (scripts/vm_sync.sh's backup) are not blocked by the per-outlet writer threads
         try:
             self._db.execute("PRAGMA journal_mode=WAL")
