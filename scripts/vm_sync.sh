@@ -46,6 +46,9 @@ sqlite3 data/state.sqlite "
   ATTACH '$TMP/tmp/hist.sqlite' AS vm;
   CREATE TABLE IF NOT EXISTS history_progress (source TEXT, month TEXT, political INT, attempts INT, PRIMARY KEY (source, month));
   CREATE TABLE IF NOT EXISTS history_anchor (source TEXT, stream INT, day TEXT, id INT);
+  -- without this index the NOT EXISTS below scans the whole table per row: at 600k anchors a merge ran for hours
+  -- and held the write lock, so every collector writing to state.sqlite failed (2026-11-29)
+  CREATE INDEX IF NOT EXISTS history_anchor_key ON history_anchor (source, stream, day, id);
   BEGIN;
   INSERT OR IGNORE INTO seen SELECT * FROM vm.seen WHERE source LIKE 'hist_%' AND source NOT LIKE '%\_wb' ESCAPE '\' AND source NOT IN ($LOCAL);
   INSERT INTO history_progress SELECT * FROM vm.history_progress WHERE source NOT LIKE '%\_wb' ESCAPE '\' AND source NOT IN ($LOCAL) AND true
