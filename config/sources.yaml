@@ -155,10 +155,16 @@ outlets:
     sitemap: https://ctinews.com/rss/sitemap-news.xml
     history:  # monthly article sitemaps from 2026-01; article IDs are random strings, so no ID sampling.
       # Before 2026: ctinews.com items on Wayback from 2024-07 (7,782 archived article URLs in 2024-07 alone).
-      # 中天快點TV (gotv.ctitv.com.tw, now offline) from 2013-12 is not configured yet. No politics section:
-      # 要聞 is the closest (political news and other headlines), so keywords decide within it, as for
-      # 中國時報 2012-2013.
+      # Before that, 中天快點TV (gotv.ctitv.com.tw, a WordPress site, now offline): articles at /YYYY/MM/<id>.htm,
+      # thousands archived a month in 2016 and 2019, fewer in 2020. No politics section on either site:
+      # 要聞 is the closest on ctinews.com, so keywords decide, as for 中國時報 2012-2013.
       streams:
+        - method: wayback_cdx
+          prefix: gotv.ctitv.com.tw/{month:%Y/%m}/
+          url_pattern: gotv\.ctitv\.com\.tw(:80)?/\d{4}/\d{2}/\d+\.htm$
+          first: 2013-12
+          last: 2024-06
+          political_text: true
         - method: wayback_cdx
           prefix: ctinews.com/news/items/
           url_pattern: /news/items/\w+$
