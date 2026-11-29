@@ -4,7 +4,7 @@
 
 [English](#english) · [繁體中文](#繁體中文)
 
-> **Status, 12 November 2026.** These are early results. Observation of the 28 November 2026 local elections continues until 28 December, and the election-period numbers may change after the decision model is recalibrated (§8). The scores describe how news reports present each party.
+> **Status, 29 November 2026.** These are early results. The 2026 local elections were held on 28 November; §8.4 gives a first look at polling day and after. Observation continues until 28 December, and the election-period numbers may change after the model check (§8). The scores describe how news reports present each party.
 
 ---
 
@@ -31,6 +31,7 @@ The outlets spread from FTV News (DPP more favourable by 1.36 points in 2024–2
 7. [Trends over time](#7-trends-over-time)
 8. [Watching the 2026 election](#8-watching-the-2026-election)
    - [8.3 The campaign weeks so far](#83-the-campaign-weeks-so-far)
+   - [8.4 Polling day and after: a first look](#84-polling-day-and-after-a-first-look)
 9. [What did not work](#9-what-did-not-work)
 10. [Results](#10-results)
    - [10.1 Other patterns](#101-other-patterns)
@@ -346,6 +347,14 @@ Both parties score higher on Saturdays and Sundays, in the 2026 live weeks and a
 
 ---
 
+### 8.4 Polling day and after: a first look
+
+The vote was on 28 November. By CNA's count, the KMT won 11 of the 22 mayor and county-magistrate seats, the DPP 10 and an independent 1. [docs/election-2026.md](docs/election-2026.md) gives the tables; live articles only, data to the morning of 29 November.
+
+- **The order matches the 2022 local election.** Over the campaign, the 11 outlets with data in both years rank in nearly the same order as in October–November 2022 (Spearman 0.96).
+- **Most outlets moved towards the DPP in the final week.** Twelve of 13 moved in that direction over 23–27 November, nine of them by 0.09–0.17. That is about the size of the model's week-to-week shift, so the teacher check of election week (sent 30 November) decides whether it holds.
+- **On polling day and the day after, each camp was kinder to the other party.** DPP-leaning outlets scored the KMT about 0.3 higher than over the campaign, and KMT-leaning outlets scored the DPP about 0.2 higher (CTi +0.55), while scores for their own party held or fell. Coverage turned to victory and concession speeches and congratulations, and the gap between the parties narrowed at all 12 outlets with data. Both days were a weekend, but the weekend effect (§8.3) is 0.05–0.15 for both parties, too small to explain this.
+
 ## 9. What did not work
 
 | Idea | Result | Our explanation |
@@ -473,7 +482,7 @@ The website is the single file `docs/index.html`, served by GitHub Pages. To pre
 | §5 decision model | `scripts/train_decision_model.py`, `calibrate_stance.py`, `predict_decision_model.py`, `compare_model_cells.py` |
 | §6 checks | `scripts/swap_test.py`, `compare_jurors.py`, `compare_prompts.py`, `jury_disagreements.py`, `phrase_baseline.py`, `report_bulk.py`; `config/politicians.yaml` |
 | §7 trends | `src/twmedia/trend.py`, `scripts/fit_trends.py`, `config/events.yaml` |
-| §8 election | `scripts/monitor_drift.py`, `recalibrate_stance.py`, `check_source_switch.py`, `campaign_weeks.py` |
+| §8 election | `scripts/monitor_drift.py`, `recalibrate_stance.py`, `check_source_switch.py`, `campaign_weeks.py`, `election_wrapup.py` |
 | §10 website | `scripts/export_site.py`, `docs/index.html` |
 | §10.1 other patterns | `scripts/findings.py` |
 | §11 money | `scripts/money/`; Meta Ad Library: `scripts/meta_adlibrary.py`, `meta_report_download.py`, `meta_ads_report.py` |
@@ -505,7 +514,7 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
 
 **公開、可重現的研究 · 程式碼、方法與初步結果 · [網站](https://chih-kai-wang.github.io/tw-media-lean/)**
 
-> **狀態（2026 年 11 月 12 日）**：這是初步結果。2026 年九合一選舉（11 月 28 日投票）的觀測持續到 12 月 28 日；決策模型重新校準後（第 8 節），選舉期間的數字可能改變。分數描述的是新聞怎麼呈現各政黨。
+> **狀態（2026 年 11 月 29 日）**：這是初步結果。2026 年九合一選舉已於 11 月 28 日投票，選後初步整理見 8.4 節；觀測持續到 12 月 28 日，選舉期間的數字在模型核對後可能改變。分數描述的是新聞怎麼呈現各政黨。
 
 ## 摘要
 
@@ -528,6 +537,7 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
 7. [隨時間的變化](#7-隨時間的變化)
 8. [觀測 2026 年選舉](#8-觀測-2026-年選舉)
    - [8.3 選戰期間的週資料](#83-選戰期間的週資料)
+   - [8.4 投票日與選後：初步整理](#84-投票日與選後初步整理)
 9. [沒有用的做法](#9-沒有用的做法)
 10. [結果](#10-結果)
    - [10.1 其他規律](#101-其他規律)
@@ -843,6 +853,14 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 
 ---
 
+### 8.4 投票日與選後：初步整理
+
+11 月 28 日投票。依中央社的整理，22 個縣市長中國民黨 11 席、民進黨 10 席、無黨籍 1 席。表格見 [docs/election-2026.md](docs/election-2026.md)；只用即時收集的文章，資料到 11 月 29 日上午。
+
+- **排序和 2022 年地方選舉幾乎一樣。** 兩次選舉都有資料的 11 家，整個選戰期間的排序和 2022 年 10–11 月的相關為 0.96。
+- **最後一週，多數媒體往民進黨方向移動。** 11 月 23–27 日，13 家中有 12 家往這個方向移動，其中 9 家移動 0.09–0.17 分。這和模型逐週的偏差差不多大，要看 11 月 30 日送出的選舉週老師核對結果才能確定。
+- **投票日與隔天，各陣營對另一黨變得友善。** 偏民進黨的媒體給國民黨的分數比選戰期間高約 0.3 分，偏國民黨的媒體給民進黨高約 0.2 分（中天 +0.55），對自己偏好政黨的分數持平或下降。報導轉向勝選感言、敗選致詞與互相祝賀，有資料的 12 家兩黨分數差全部縮小。這兩天是週末，但週末效應（8.3 節）兩黨都只有 0.05–0.15 分，解釋不了這麼大的變化。
+
 ## 9. 沒有用的做法
 
 | 做法 | 結果 | 我們的解釋 |
@@ -970,7 +988,7 @@ uv run python scripts/export_site.py      # 寫出 docs/assets/trends.json
 | 第 5 節 決策模型 | `scripts/train_decision_model.py`、`calibrate_stance.py`、`predict_decision_model.py`、`compare_model_cells.py` |
 | 第 6 節 檢驗 | `scripts/swap_test.py`、`compare_jurors.py`、`compare_prompts.py`、`jury_disagreements.py`、`phrase_baseline.py`、`report_bulk.py`；`config/politicians.yaml` |
 | 第 7 節 趨勢 | `src/twmedia/trend.py`、`scripts/fit_trends.py`、`config/events.yaml` |
-| 第 8 節 選舉 | `scripts/monitor_drift.py`、`recalibrate_stance.py`、`check_source_switch.py`、`campaign_weeks.py` |
+| 第 8 節 選舉 | `scripts/monitor_drift.py`、`recalibrate_stance.py`、`check_source_switch.py`、`campaign_weeks.py`、`election_wrapup.py` |
 | 第 10 節 網站 | `scripts/export_site.py`、`docs/index.html` |
 | 第 10.1 節 其他規律 | `scripts/findings.py` |
 | 第 11 節 資金 | `scripts/money/`；Meta 廣告檔案庫：`scripts/meta_adlibrary.py`、`meta_report_download.py`、`meta_ads_report.py` |
