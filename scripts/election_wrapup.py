@@ -9,6 +9,8 @@ the final week with the weeks before it, and polling day and the day after with 
 
 from __future__ import annotations
 
+import glob
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -17,13 +19,43 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from campaign_weeks import CAMP, LIVE_FIRST, NAME, add_cols, load_model  # noqa: E402
+from campaign_weeks import ANN, CAMP, LIVE_FIRST, MODEL, NAME, OWN, add_cols, load_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 VOTE = "2026-11-28"
 FINAL = ("2026-11-23", "2026-11-27")  # the last five days before the vote
 EARLIER = (LIVE_FIRST, "2026-11-22")
 MIN_N = 20
+# Title words for the two kinds of coverage in section 4. Crude on purpose: anyone can check them by hand.
+POLICY = r"政見|政績|政策|建設|承諾|發表會|願景|預算|交通|托育|育兒|長照|住宅|捷運|補助|產業|施政|規劃|藍圖|計畫|方案"
+ATTACK = (r"爆料|弊|貪|黑金|違法|起訴|涉嫌|涉案|抹黑|造謠|假訊息|醜聞|說謊|風波|爭議|打臉|嗆|轟|批|狠酸|酸|罵|告|收押|搜索|"
+          r"偵辦|檢舉|賄|買票|脫黨|案")
+POLICY_TOPICS = {"cross_strait", "foreign_defense", "economy", "energy_environment", "social_welfare"}
+
+
+def campaign_titles() -> pd.DataFrame:
+    """Live political articles before the vote with title, model topic and KMT/DPP stance."""
+    title = {}
+    for f in glob.glob(str(ROOT / "data" / "raw" / "news_*" / "*.jsonl")):
+        outlet = Path(f).parent.name.split("_", 1)[1]
+        for line in open(f, encoding="utf-8"):
+            r = json.loads(line)
+            if r.get("id") and LIVE_FIRST <= (r.get("published") or "")[:10] < VOTE:
+                title[r["id"]] = (outlet, r.get("title") or "")
+    rows = []
+    for line in open(ANN / f"model_{MODEL}_news.jsonl", encoding="utf-8"):
+        d = json.loads(line)
+        aid = d["key"].split(":", 1)[1]
+        if d["probs"]["political"][1] < 0.5 or aid not in title:
+            continue
+        P = d["label"]["parties"]
+        rows.append((aid, *title[aid], d["label"]["topic"], P["KMT"]["stance"] if P["KMT"]["mentioned"] else None,
+                     P["DPP"]["stance"] if P["DPP"]["mentioned"] else None))
+    df = pd.DataFrame(rows, columns=["aid", "outlet", "title", "topic", "kmt", "dpp"]).drop_duplicates("aid")
+    df["camp"] = df.outlet.map(CAMP)
+    df["policy"] = df.title.str.contains(POLICY)
+    df["attack"] = df.title.str.contains(ATTACK)
+    return df
 
 
 def f(x: float) -> str:
@@ -111,6 +143,40 @@ def main() -> None:
             "11 月 28、29 日是週六、週日，週末兩黨分數都會上升約 0.05–0.15 分（[campaign-weeks.md](campaign-weeks.md) 第 3 節），"
             "但這裡另一個政黨的上升幅度大得多，偏好政黨又沒有跟著上升，所以週末效應解釋不了。"
             "29 日的資料只到收集當下，數字會再變。", ""]
+    # what the negative coverage of the other party is about
+    t = campaign_titles()
+    out += ["## 4. 負面報導談的是什麼", "",
+            f"投票前的選戰期間（{LIVE_FIRST[5:].replace('-', '/')}–11/27）共 {len(t):,} 篇政治新聞。依標題用字分成兩類："
+            "「政見政績」為標題含政見、政績、政策、建設、預算、交通、長照、住宅等詞；"
+            "「攻防爭議」為標題含爆料、弊、涉案、抹黑、爭議、打臉、嗆、轟、批、告、賄等詞（完整詞表見程式）。"
+            f"全部政治新聞中，標題屬於政見政績的占 {100 * t.policy.mean():.0f}%，屬於攻防爭議的占 {100 * t.attack.mean():.0f}%。", "",
+            "| 陣營 | 報導的政黨 | 強烈負面（≤ −1）中攻防爭議 | 強烈負面中政見政績 | 平均分數：攻防爭議標題 | 平均分數：政見政績標題 |",
+            "|---|---|---:|---:|---:|---:|"]
+    for camp, label in (("blue", "偏國民黨"), ("green", "偏民進黨")):
+        own = OWN[camp]
+        for party, who in (("dpp" if own == "kmt" else "kmt", "另一黨"), (own, "自己偏好的黨")):
+            s = t[(t.camp == camp) & t[party].notna()]
+            neg = s[s[party] <= -1]
+            out.append(f"| {label} | {who} | {100 * neg.attack.mean():.0f}% | {100 * neg.policy.mean():.0f}% | "
+                       f"{f(s[s.attack][party].mean())} | {f(s[s.policy][party].mean())} |")
+    mt = {}
+    for camp in ("blue", "green"):
+        own = OWN[camp]
+        oth = "dpp" if own == "kmt" else "kmt"
+        s = t[(t.camp == camp) & t[oth].notna()]
+        neg = s[s[oth] <= -1]
+        grp = neg.topic.map(lambda x: "scandal" if x == "justice_scandal" else "election" if x == "election"
+                            else "policy" if x in POLICY_TOPICS else "other")
+        mt[camp] = grp.value_counts(normalize=True)
+    out += ["",
+            "對另一黨強烈負面的報導，四成多的標題是攻防爭議，提到政見政績的約一成；標題談政見政績時，各陣營對另一黨的分數溫和得多。對自己偏好政黨的負面報導組成相同，只是篇數少得多（約為對另一黨的五分之一）。"
+            "用決策模型標的議題類別看，對另一黨強烈負面的報導多數歸在「選舉」類"
+            f"（偏國民黨的媒體 {100 * mt['blue'].get('election', 0):.0f}%、偏民進黨的媒體 {100 * mt['green'].get('election', 0):.0f}%），"
+            f"歸在「司法與弊案」類的只有 {100 * mt['blue'].get('scandal', 0):.0f}% 與 {100 * mt['green'].get('scandal', 0):.0f}%；"
+            "負面報導的主體是選戰中的攻防與爭議，正式的弊案新聞量不大，但每篇最負面。",
+            "",
+            "限制：標題詞表很粗，「批」「嗆」也會抓到一般的政策交鋒，也有不少標題兩類都不屬於；議題類別由決策模型判斷。"
+            "這一節只描述報導本身；選民是否因此比較熟悉候選人的爭議、比較不熟悉政績，需要民調或調查資料才能檢驗，本研究沒有這類資料。", ""]
     (ROOT / "docs" / "election-2026.md").write_text("\n".join(out), encoding="utf-8")
     print("\n".join(out))
 

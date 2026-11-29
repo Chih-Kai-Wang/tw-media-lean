@@ -354,6 +354,7 @@ The vote was on 28 November. By CNA's count, the KMT won 11 of the 22 mayor and 
 - **The order matches the 2022 local election.** Over the campaign, the 11 outlets with data in both years rank in nearly the same order as in October–November 2022 (Spearman 0.96).
 - **Most outlets moved towards the DPP in the final week.** Twelve of 13 moved in that direction over 23–27 November, nine of them by 0.09–0.17. That is about the size of the model's week-to-week shift, so the teacher check of election week (sent 30 November) decides whether it holds.
 - **On polling day and the day after, each camp was kinder to the other party.** DPP-leaning outlets scored the KMT about 0.3 higher than over the campaign, and KMT-leaning outlets scored the DPP about 0.2 higher (CTi +0.55), while scores for their own party held or fell. Coverage turned to victory and concession speeches and congratulations, and the gap between the parties narrowed at all 12 outlets with data. Both days were a weekend, but the weekend effect (§8.3) is 0.05–0.15 for both parties, too small to explain this.
+- **The negative coverage of the other party is mostly campaign sparring.** Over the campaign, 42–44% of strongly negative reports on the rival party have titles about attacks, controversies or investigations, and about 10% mention policy, records or plans. Only 9% of all political titles are about policy. When the title is about policy, each camp's tone towards the other party is far milder (−0.10 to −0.19, against about −0.70 for attack titles). Whether this leaves voters knowing candidates' controversies better than their records needs survey data, which this project does not have.
 
 ## 9. What did not work
 
@@ -860,6 +861,7 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 - **排序和 2022 年地方選舉幾乎一樣。** 兩次選舉都有資料的 11 家，整個選戰期間的排序和 2022 年 10–11 月的相關為 0.96。
 - **最後一週，多數媒體往民進黨方向移動。** 11 月 23–27 日，13 家中有 12 家往這個方向移動，其中 9 家移動 0.09–0.17 分。這和模型逐週的偏差差不多大，要看 11 月 30 日送出的選舉週老師核對結果才能確定。
 - **投票日與隔天，各陣營對另一黨變得友善。** 偏民進黨的媒體給國民黨的分數比選戰期間高約 0.3 分，偏國民黨的媒體給民進黨高約 0.2 分（中天 +0.55），對自己偏好政黨的分數持平或下降。報導轉向勝選感言、敗選致詞與互相祝賀，有資料的 12 家兩黨分數差全部縮小。這兩天是週末，但週末效應（8.3 節）兩黨都只有 0.05–0.15 分，解釋不了這麼大的變化。
+- **對另一黨的負面報導，主要是選戰中的攻防與爭議。** 選戰期間，對另一黨強烈負面的報導，42–44% 的標題是攻防、爭議或偵辦，提到政見、政績或規劃的約一成；全部政治新聞的標題只有 9% 談政見。標題談政見時，各陣營對另一黨的語氣溫和得多（−0.10 到 −0.19，攻防類標題約 −0.70）。選民是否因此比較熟悉候選人的爭議、比較不熟悉政績，需要調查資料才能檢驗，本研究沒有這類資料。
 
 ## 9. 沒有用的做法
 
