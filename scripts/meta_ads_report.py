@@ -107,6 +107,23 @@ def main() -> None:
         out.append(f"| {p} | {nt(la)} | {ln:,} | {nt(na)} | {nn:,} |")
     out += ["", "只計各黨中央的主粉專；地方黨部、黨團、青年部與候選人個人粉專另計。", ""]
 
+    # the latest 7 days the report offers: the final week of a campaign, if downloaded in time
+    try:
+        day7, d7 = load("last_7_days")
+    except IndexError:
+        d7 = []
+    if d7:
+        end = date.fromisoformat(day7)
+        start = date.fromordinal(end.toordinal() - 6)
+        top = sorted(d7, key=lambda x: -amount(x))[:10]
+        out += [f"## 2a. 最近 7 天（{start:%m/%d}–{end:%m/%d}）花費最多的廣告主", "",
+                f"台灣這 7 天的政治與議題廣告共 NT${sum(amount(x) for x in d7):,}，{len(d7):,} 個粉專與出資者組合。", "",
+                "| 粉專 | 出資者 | 花費 | 廣告數 |", "|---|---|---:|---:|"]
+        for x in top:
+            out.append(f"| {x['Page name']} | {x['Disclaimer']} | {nt(amount(x))} | {x['Number of ads in Library']} |")
+        oa = sorted(((o, by_group(d7, ids, PAYER[o])[0]) for o, ids in FLAGSHIP.items()), key=lambda z: -z[1])
+        out += ["", "同一期間各媒體（同集團）：" + "、".join(f"{o} NT${v:,}" for o, v in oa if v) + "；其餘為 0。", ""]
+
     # campaign-period ads of the flagship pages, from the per-Page lists
     ads = {}
     for f in sorted(glob.glob(str(RAW / "*_pages_*.jsonl"))):
