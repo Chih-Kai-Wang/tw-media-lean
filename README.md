@@ -283,12 +283,12 @@ Articles published after the model was trained could differ from its training da
 | | DPP | 298 | −0.075 | 0.80 | no |
 | 16 – 22 Nov | KMT | 331 | +0.065 | 0.76 | no |
 | | DPP | 360 | −0.034 | 0.76 | no |
-| 23 – 29 Nov | KMT | 337 | +0.091 | 0.71 | no |
-| | DPP | 379 | −0.042 | 0.83 | no |
+| 23 – 29 Nov | KMT | 975 | +0.065 | 0.73 | no |
+| | DPP | 1,078 | −0.051 | 0.82 | no |
 
 **Table 8.1.** Drift on live articles ([docs/drift-monitor.md](docs/drift-monitor.md)).
 
-The model reads live KMT coverage about 0.1 points more favourably than the teacher does. Refitting the calibration on the live weeks was tested by holding out each week in turn. It did not reduce the shift in the held-out week, so it was not applied (§9). In the three weeks from 10 to 29 November the KMT shift was +0.059, +0.065 and +0.091, so the alert did not repeat and the calibration stays as it is. The KMT slope of the election week (0.71) is close to the alert line; §8.4 shows what that does to the final week.
+The model reads live KMT coverage about 0.1 points more favourably than the teacher does. Refitting the calibration on the live weeks was tested by holding out each week in turn. It did not reduce the shift in the held-out week, so it was not applied (§9). In the three weeks from 10 to 29 November the KMT shift was +0.059, +0.065 and +0.065, so the alert did not repeat and the calibration stays as it is. The election week was sampled at 15 articles per outlet per day. Its KMT slope (0.73) is close to the alert line; §8.4 shows what that does to the final week.
 
 ### 8.2 The step at the data boundary
 
@@ -354,7 +354,7 @@ Both parties score higher on Saturdays and Sundays, in the 2026 live weeks and a
 The vote was on 28 November. By CNA's count, the KMT won 11 of the 22 mayor and county-magistrate seats, the DPP 10 and an independent 1. [docs/election-2026.md](docs/election-2026.md) gives the tables; live articles only, data to 29 November.
 
 - **The order matches the 2022 local election.** Over the campaign, the 11 outlets with data in both years rank in nearly the same order as in October–November 2022 (Spearman 0.96).
-- **In the final week the two camps drew apart.** The decision model shows 12 of 13 outlets moving towards the DPP over 23–27 November, but the teacher's own labels on the election-week sample disagree: KMT-leaning outlets became more favourable to the KMT (+0.20) and DPP-leaning outlets more favourable to the DPP (−0.14); only CNA and PTS moved towards the DPP in both. The model under-scored the KMT-leaning outlets that week (its KMT slope was 0.71, just above the 0.70 alert line). Groups have 40–140 teacher-labelled articles, so the size of the change is uncertain; the direction follows the teacher.
+- **In the final week the two camps drew apart, mostly on the KMT side.** The decision model shows 12 of 13 outlets moving towards the DPP over 23–27 November, but the teacher's own labels on the election-week sample (15 articles per outlet per day) disagree: KMT-leaning outlets became more favourable to the KMT (+0.18), DPP-leaning outlets slightly more favourable to the DPP (−0.07), and CNA and PTS moved towards the DPP (−0.20). The model barely moved the KMT-leaning outlets (+0.03) and overstated the DPP-leaning ones (−0.31), in line with its low KMT slope that week (0.73). Groups have 91 to 402 teacher-labelled articles; the direction follows the teacher.
 - **On polling day and the day after, each camp was kinder to the other party.** DPP-leaning outlets scored the KMT 0.24 higher than over the campaign, and KMT-leaning outlets scored the DPP 0.17 higher (CTi +0.48, China Times +0.30), while scores for their own party held or fell. Coverage turned to victory and concession speeches and congratulations, and the gap between the parties narrowed at 12 of 13 outlets (PTS, with 31 articles, is the exception). Live collection lost about five hours on the evening of 29 November and recovered only part of it. Both days were a weekend, but the weekend effect (§8.3) is 0.05–0.15 for both parties, too small to explain this.
 - **The negative coverage of the other party is mostly campaign sparring.** Over the campaign, 42–44% of strongly negative reports on the rival party have titles about attacks, controversies or investigations, and about 10% mention policy, records or plans. Only 9% of all political titles are about policy. When the title is about policy, each camp's tone towards the other party is far milder (−0.10 to −0.19, against about −0.70 for attack titles). Whether this leaves voters knowing candidates' controversies better than their records needs survey data, which this project does not have.
 
@@ -792,12 +792,12 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 | | 民進黨 | 298 | −0.075 | 0.80 | 否 |
 | 11/16–11/22 | 國民黨 | 331 | +0.065 | 0.76 | 否 |
 | | 民進黨 | 360 | −0.034 | 0.76 | 否 |
-| 11/23–11/29 | 國民黨 | 337 | +0.091 | 0.71 | 否 |
-| | 民進黨 | 379 | −0.042 | 0.83 | 否 |
+| 11/23–11/29 | 國民黨 | 975 | +0.065 | 0.73 | 否 |
+| | 民進黨 | 1,078 | −0.051 | 0.82 | 否 |
 
 **表 8.1** 即時文章上的漂移（[docs/drift-monitor.md](docs/drift-monitor.md)）。
 
-在即時新聞上，模型給國民黨的分數比老師高約 0.1 分。我們測試過用即時批次重新擬合校準，每次留下一週當測試；被留下那週的偏移沒有縮小，所以沒有套用（第 9 節）。11/10 到 11/29 三週的國民黨偏移為 +0.059、+0.065 與 +0.091，警示沒有連續出現，校準維持不變。選舉週的國民黨斜率（0.71）接近警示線，對最後一週的影響見 8.4 節。
+在即時新聞上，模型給國民黨的分數比老師高約 0.1 分。我們測試過用即時批次重新擬合校準，每次留下一週當測試；被留下那週的偏移沒有縮小，所以沒有套用（第 9 節）。11/10 到 11/29 三週的國民黨偏移為 +0.059、+0.065 與 +0.065，警示沒有連續出現，校準維持不變。選舉週每家每天抽 15 篇，國民黨斜率（0.73）接近警示線，對最後一週的影響見 8.4 節。
 
 ### 8.2 資料分界上的跳動
 
@@ -863,7 +863,7 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 11 月 28 日投票。依中央社的整理，22 個縣市長中國民黨 11 席、民進黨 10 席、無黨籍 1 席。表格見 [docs/election-2026.md](docs/election-2026.md)；只用即時收集的文章，資料到 11 月 29 日。
 
 - **排序和 2022 年地方選舉幾乎一樣。** 兩次選舉都有資料的 11 家，整個選戰期間的排序和 2022 年 10–11 月的相關為 0.96。
-- **最後一週，兩個陣營的距離拉大。** 依決策模型，11 月 23–27 日 13 家中有 12 家往民進黨方向移動；但選舉週抽給老師模型的文章，用老師自己的標籤算，偏國民黨的媒體更偏國民黨（+0.20），偏民進黨的媒體更偏民進黨（−0.14），只有中央社與公視在兩種標籤下都往民進黨移動。決策模型這一週低估了偏國民黨媒體的分數（國民黨斜率 0.71，剛好高於 0.70 的警示線）。每組只有 40 到 140 篇老師標註，變化幅度不確定，方向以老師的標籤為準。
+- **最後一週，兩個陣營的距離拉大，主要在偏國民黨的一側。** 依決策模型，11 月 23–27 日 13 家中有 12 家往民進黨方向移動；但選舉週抽給老師模型的文章（每家每天 15 篇），用老師自己的標籤算，偏國民黨的媒體更偏國民黨（+0.18），偏民進黨的媒體略為更偏民進黨（−0.07），中央社與公視往民進黨移動（−0.20）。決策模型給偏國民黨媒體的變化幾乎沒有（+0.03），給偏民進黨媒體的則過大（−0.31），和它這一週偏低的國民黨斜率（0.73）一致。每組有 91 到 402 篇老師標註，方向以老師的標籤為準。
 - **投票日與隔天，各陣營對另一黨變得友善。** 偏民進黨的媒體給國民黨的分數比選戰期間高 0.24 分，偏國民黨的媒體給民進黨高 0.17 分（中天 +0.48、中國時報 +0.30），對自己偏好政黨的分數持平或下降。報導轉向勝選感言、敗選致詞與互相祝賀，13 家中有 12 家的兩黨分數差縮小（公視例外，只有 31 篇）。11 月 29 日晚間約五小時的即時收集中斷，事後只補回一部分。這兩天是週末，但週末效應（8.3 節）兩黨都只有 0.05–0.15 分，解釋不了這麼大的變化。
 - **對另一黨的負面報導，主要是選戰中的攻防與爭議。** 選戰期間，對另一黨強烈負面的報導，42–44% 的標題是攻防、爭議或偵辦，提到政見、政績或規劃的約一成；全部政治新聞的標題只有 9% 談政見。標題談政見時，各陣營對另一黨的語氣溫和得多（−0.10 到 −0.19，攻防類標題約 −0.70）。選民是否因此比較熟悉候選人的爭議、比較不熟悉政績，需要調查資料才能檢驗，本研究沒有這類資料。
 
