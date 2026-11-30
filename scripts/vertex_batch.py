@@ -9,7 +9,7 @@ pilot90 re-labels the exact items of the OpenCode pilot (keys in data/annotation
 can be compared with the three existing jurors. pilot1000: 75 political articles per outlet + 50 KMT and 50 DPP
 press releases (2016 on). PTT is never included. Every GCS object, request and job is labelled
 project=tw-media-lean. Batch output carries no custom key, so results are matched by a hash of the prompt.
-GCP settings (TWM_GCP_PROJECT, TWM_GCLOUD_CONFIG, TWM_GCS_BUCKET) come from the environment or `.env`;
+GCP settings (TWM_GCP_PROJECT, TWM_GCLOUD_CONFIG, TWM_GCS_BUCKET, or the TWM_VERTEX_* overrides) come from the environment or `.env`;
 credentials come from gcloud and are never printed.
 """
 
@@ -43,13 +43,16 @@ def _env(key: str, default: str = "") -> str:
     return default
 
 
-PROJECT, GCLOUD_CONFIG = _env("TWM_GCP_PROJECT"), _env("TWM_GCLOUD_CONFIG", "default")
+# TWM_VERTEX_* point the batches at another project and account (acct5 since 2026-11-30, when acct2's credits ran
+# low); without them the batches use the project of the VM (TWM_GCP_PROJECT).
+PROJECT = _env("TWM_VERTEX_PROJECT") or _env("TWM_GCP_PROJECT")
+GCLOUD_CONFIG = _env("TWM_VERTEX_GCLOUD_CONFIG") or _env("TWM_GCLOUD_CONFIG", "default")
 MODEL = os.environ.get("TWM_VERTEX_MODEL", "gemini-3.8-flash")
 # Gemini: the us multi-region (amendment 2026-11-02, see private/gcp.md). Open models are served only in some
 # single regions: Llama 4 answers 404 in us-central1 and global, but works in us-east5 (checked 2026-11-06).
 MODEL_LOCATION = {"gpt-oss-120b-maas": "us-central1", "llama-4-maverick-17b-128e-instruct-maas": "us-east5"}
 LOCATION = os.environ.get("TWM_VERTEX_LOCATION", MODEL_LOCATION.get(MODEL, "us"))
-BUCKET = _env("TWM_GCS_BUCKET")
+BUCKET = _env("TWM_VERTEX_GCS_BUCKET") or _env("TWM_GCS_BUCKET")
 LABELS = {"project": "tw-media-lean"}
 # USD per 1M tokens, batch, as actually billed (Billing report by SKU, 2026-11-06; TWD converted at the rate implied
 # by gpt-oss, whose listed price matches its bill). The 3.8 Flash list price read on 2026-11-02 was half of this.

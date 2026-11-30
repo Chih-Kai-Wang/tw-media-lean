@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import re
 import json
 from datetime import date
 from pathlib import Path
@@ -48,12 +49,14 @@ def main() -> None:
         n, s, d, m = TEST[p]
         L.append(f"| 測試集（參考） | {NAME[p]} | {n:,} | {s:+.3f} | {d:.2f} | {m:.2f} | — |")
     trained = (ROOT / "data" / "models" / model / "heads.pt").stat().st_mtime
+    weeks: dict[tuple[str, str], list[str]] = {}  # a week's extra batch (e.g. live_..._extra) joins its main batch
     for f in sorted(glob.glob(str(ANN / f"vertex_{TEACHER}_live_*.jsonl"))):
-        a, b = Path(f).stem.split("_")[-2:]
-        seen = Path(f).stat().st_mtime < trained  # in the training data: keep the held-out test split only
+        weeks.setdefault(tuple(re.findall(r"\d{8}", Path(f).stem)[:2]), []).append(f)
+    for (a, b), files in sorted(weeks.items()):
+        seen = Path(files[0]).stat().st_mtime < trained  # in the training data: keep the held-out test split only
         span = f"{a[:4]}-{a[4:6]}-{a[6:]}～{b[4:6]}-{b[6:]}" + ("（僅測試切分）" if seen else "")
         rows = {p: [] for p in PARTIES}
-        for line in open(f, encoding="utf-8"):
+        for line in (line for f in files for line in open(f, encoding="utf-8")):
             d = json.loads(line)
             aid, lab = d["key"].split(":", 1)[1], d.get("label") or {}
             if aid not in pred or not lab.get("political") or (seen and int(aid[:8], 16) % 10 != 0):
