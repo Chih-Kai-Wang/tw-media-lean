@@ -130,6 +130,12 @@ def main() -> None:
     out = {"period": kind, "generated": date.today().isoformat(), "files": [Path(f).name for f in files],
            "events": not args.no_events, "jump": mult, "series": []}
     for (source, party), by_per in sorted(cells.items()):
+        # start at the first period with at least 5 articles: a stray early article (e.g. a Wayback test page)
+        # would otherwise stretch the series back over years of empty periods
+        dense = [p for p in sorted(by_per) if len(by_per[p]) >= 5]
+        if not dense:
+            continue
+        by_per = {p: v for p, v in by_per.items() if p >= dense[0]}
         pers = all_periods(min(by_per), max(by_per), kind)
         ev = [e for e in events.get("*", []) + events.get(source, []) if e["period"] in pers[1:]]
         jump = np.ones(len(pers))

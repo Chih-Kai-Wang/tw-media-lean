@@ -14,7 +14,7 @@
 
 This project measures how 13 Taiwanese news outlets present the Kuomintang (KMT) and the Democratic Progressive Party (DPP), month by month from 2012 to 2026, with uncertainty intervals, using only public data and methods anyone can rerun.
 
-A large language model (LLM), Gemini 3.8 Flash, reads about 14,000 articles without seeing the outlet's name and scores each party from −2 (very negative) to +2 (very positive). A small Chinese text model is then trained to imitate those scores, and it scores the remaining articles: 387,186 so far, of which 272,911 are political. A random-walk model smooths each outlet's monthly averages.
+A large language model (LLM), Gemini 3.8 Flash, reads about 14,000 articles without seeing the outlet's name and scores each party from −2 (very negative) to +2 (very positive). A small Chinese text model is then trained to imitate those scores, and it scores the remaining articles: 434,434 so far, of which 303,276 are political. A random-walk model smooths each outlet's monthly averages.
 
 The labels are checked in several ways. Each party's own press releases should read as positive for that party, and they do: 90% of KMT releases and 94% of DPP releases. Swapping the party names in an article should swap the scores; the leftover effect is 0.07 points on a 4-point scale. Three other models from different companies rank the outlets almost the same way (rank correlation 0.96–0.99).
 
@@ -76,7 +76,7 @@ The two parties are scored separately, each on its own scale. An outlet can be h
    a small Chinese model learns to imitate the LLM
                  │
                  ▼
-   it scores every sampled article (387,186)
+   it scores every sampled article (434,434)
                  │
                  ▼
    a random-walk model smooths each outlet × party × month,
@@ -120,9 +120,9 @@ The two parties are scored separately, each on its own scale. An outlet can be h
 | Public Television Service (PTS) | 公視 | 2012 | own site |
 | The Storm Media | 風傳媒 | 2014 | own site |
 | Mirror Media | 鏡週刊 | 2016-11 | Internet Archive |
-| CTi News (added 12 Nov 2026) | 中天 | 2026-01 | own site's monthly sitemaps; no politics section, so political articles are drawn from its main-news section (要聞); earlier years on the Internet Archive are being checked |
+| CTi News (added 12 Nov 2026) | 中天 | 2024-07 | Internet Archive (ctinews.com) for 2024-07 to 2025-12, own site's monthly sitemaps from 2026-01; no politics section, so political articles are drawn from its main-news section (要聞) by keyword; its earlier site 中天快點TV (2013-12 to 2024-06) is being collected from the Internet Archive |
 
-**Table 3.1.** The outlets. CTi News was added on 12 November 2026 and has data from January 2026 only, so it is on the website and in §10 but not in Table 10.1; its cable channel lost its licence in December 2020, and its news site keeps lists of articles only from January 2026. Details in [docs/collection-status.md](docs/collection-status.md) and [docs/archive-url-schemes.md](docs/archive-url-schemes.md).
+**Table 3.1.** The outlets. CTi News was added on 12 November 2026. Its cable channel lost its licence in December 2020, and its news site keeps lists of articles only from January 2026, so July 2024 to December 2025 comes from the Internet Archive at up to 100 political articles a month, and its earlier site (中天快點TV, from December 2013) is still being collected. It is on the website and in §10 but not in Table 10.1. Details in [docs/collection-status.md](docs/collection-status.md) and [docs/archive-url-schemes.md](docs/archive-url-schemes.md).
 
 ### 3.2 Two ways of collecting
 
@@ -283,10 +283,12 @@ Articles published after the model was trained could differ from its training da
 | | DPP | 298 | −0.075 | 0.80 | no |
 | 16 – 22 Nov | KMT | 331 | +0.065 | 0.76 | no |
 | | DPP | 360 | −0.034 | 0.76 | no |
+| 23 – 29 Nov | KMT | 337 | +0.091 | 0.71 | no |
+| | DPP | 379 | −0.042 | 0.83 | no |
 
 **Table 8.1.** Drift on live articles ([docs/drift-monitor.md](docs/drift-monitor.md)).
 
-The model reads live KMT coverage about 0.1 points more favourably than the teacher does. Refitting the calibration on the live weeks was tested by holding out each week in turn. It did not reduce the shift in the held-out week, so it was not applied (§9). In the weeks of 10–15 and 16–22 November the KMT shift was +0.059 and +0.065, so the alert did not repeat and the calibration stays as it is.
+The model reads live KMT coverage about 0.1 points more favourably than the teacher does. Refitting the calibration on the live weeks was tested by holding out each week in turn. It did not reduce the shift in the held-out week, so it was not applied (§9). In the three weeks from 10 to 29 November the KMT shift was +0.059, +0.065 and +0.091, so the alert did not repeat and the calibration stays as it is. The KMT slope of the election week (0.71) is close to the alert line; §8.4 shows what that does to the final week.
 
 ### 8.2 The step at the data boundary
 
@@ -308,32 +310,32 @@ Most of the step across this boundary is therefore explained by the data and the
 
 The trend charts smooth across the boundary of §8.2, so part of any change there comes from the data. [docs/campaign-weeks.md](docs/campaign-weeks.md) uses live articles only (published from 31 October), so every number in it comes from one collection. Table 8.3 gives raw weekly means for whole weeks, Monday to Sunday.
 
-| Outlet | 2–8 Nov | 9–15 Nov | 16–22 Nov | Change |
-|---|---:|---:|---:|---:|
-| FTV News | −1.40 | −1.16 | −1.33 | +0.07 |
-| SET News | −0.96 | −0.72 | −0.85 | +0.11 |
-| Liberty Times | −0.49 | −0.39 | −0.44 | +0.05 |
-| Mirror Media | −0.47 | −0.41 | −0.41 | +0.05 |
-| CNA | −0.05 | +0.01 | −0.09 | −0.05 |
-| PTS | +0.17 | +0.17 | +0.24 | +0.07 |
-| EBC | +0.40 | +0.29 | +0.25 | −0.16 |
-| ETtoday | +0.33 | +0.42 | +0.40 | +0.06 |
-| TVBS | +0.33 | +0.48 | +0.42 | +0.09 |
-| United Daily News | +0.56 | +0.50 | +0.49 | −0.07 |
-| The Storm Media | +0.73 | +0.61 | +0.57 | −0.17 |
-| China Times | +0.83 | +0.82 | +0.72 | −0.11 |
-| CTi News | — | +0.96 | +0.88 | −0.08 |
+| Outlet | 2–8 Nov | 9–15 Nov | 16–22 Nov | 23–29 Nov | Change |
+|---|---:|---:|---:|---:|---:|
+| FTV News | −1.40 | −1.16 | −1.33 | −1.34 | +0.06 |
+| SET News | −0.96 | −0.72 | −0.85 | −0.78 | +0.18 |
+| Liberty Times | −0.49 | −0.39 | −0.44 | −0.44 | +0.05 |
+| Mirror Media | −0.47 | −0.41 | −0.41 | −0.26 | +0.21 |
+| CNA | −0.05 | +0.01 | −0.09 | −0.11 | −0.06 |
+| PTS | +0.17 | +0.17 | +0.24 | +0.18 | +0.02 |
+| EBC | +0.40 | +0.29 | +0.25 | +0.26 | −0.14 |
+| ETtoday | +0.33 | +0.42 | +0.40 | +0.28 | −0.06 |
+| TVBS | +0.33 | +0.48 | +0.42 | +0.34 | +0.01 |
+| United Daily News | +0.56 | +0.50 | +0.49 | +0.44 | −0.12 |
+| The Storm Media | +0.73 | +0.61 | +0.57 | +0.53 | −0.20 |
+| China Times | +0.83 | +0.82 | +0.72 | +0.64 | −0.19 |
+| CTi News | — | +0.96 | +0.88 | +0.66 | −0.30 |
 
 **Table 8.3.** KMT − DPP on live articles, raw weekly means. Change is the last week minus the first. CTi News joined live collection on 12 November.
 
-- **The order holds.** All three weeks give the same order as the historical sample (§10): FTV and SET at the DPP end, China Times and CTi at the KMT end, CNA and PTS near zero.
-- **Short swings follow single news events and fade within days.** FTV and SET moved about 0.24 towards the middle in the second week because their DPP scores dipped on 9–12 November, when the most negative articles were about singer Lo Ta-yu's criticism of Tsai Ing-wen and the DPP; in the third week they were back near their first-week level. The KMT-leaning outlets' KMT score dipped on 17–20 November (+0.20 against +0.31 for the period), when the most negative articles were DPP rebuttals in the dispute over solar panels at reservoirs, and a KMT branch disciplining Taipei city councillor Chin Hui-chu.
-- **Several KMT-leaning outlets are lower in the third week** (China Times, EBC and The Storm Media by 0.11 to 0.17). The model's KMT shift varies from week to week by about 0.1 (Table 8.1), so changes of this size need more weeks before they count as a trend.
+- **The order holds.** All four weeks give the same order as the historical sample (§10): FTV and SET at the DPP end, China Times and CTi at the KMT end, CNA and PTS near zero.
+- **Short swings follow single news events and fade within days.** FTV and SET moved about 0.24 towards the middle in the second week because their DPP scores dipped on 9–12 November, when the most negative articles were about singer Lo Ta-yu's criticism of Tsai Ing-wen and the DPP; in the third week they were back near their first-week level. The KMT-leaning outlets' KMT score dipped on 17–20 November (+0.20 against +0.31 for the period), when the most negative articles were DPP rebuttals in the dispute over solar panels at reservoirs, and a KMT branch disciplining Taipei city councillor Chin Hui-chu. It dipped again on 25–26 November (+0.15 against +0.30), when the most negative articles reported the DPP's attacks in the last days of the campaign: the cancelled venue for Puma Shen's eve-of-poll rally, the DPP's rebuttals in the dispute over claims that Shen took Soros money, and President Lai's and Premier Cho's rally speeches.
+- **The KMT-leaning outlets read lower in the fourth week** (CTi, China Times and The Storm Media by 0.19 to 0.30 against the first week). That week holds polling day and the day after, when each camp turned kinder to the other party, and the teacher check of the election week shows that the model under-scored the KMT-leaning outlets that week (§8.4), so this drop is mostly the model and the vote weekend.
 
 | Data | Outlets | KMT: weekend − weekday | DPP: weekend − weekday |
 |---|---|---:|---:|
-| 2026 live, 3 weeks | KMT-leaning | **+0.12** | +0.08 |
-| | DPP-leaning | +0.07 | **+0.16** |
+| 2026 live, 4 weeks without 28–29 Nov | KMT-leaning | **+0.13** | +0.07 |
+| | DPP-leaning | +0.07 | **+0.11** |
 | Historical sample, campaign months | KMT-leaning | **+0.10** | +0.06 |
 | | DPP-leaning | +0.15 | **+0.05** |
 | Historical sample, other months | KMT-leaning | **+0.09** | +0.01 |
@@ -341,7 +343,7 @@ The trend charts smooth across the boundary of §8.2, so part of any change ther
 | Historical sample, teacher's labels | KMT-leaning | **+0.04** | +0.00 |
 | | DPP-leaning | +0.11 | **+0.06** |
 
-**Table 8.4.** Weekend coverage is friendlier. Bold marks the party each group leans towards. 95% intervals are in docs/campaign-weeks.md.
+**Table 8.4.** Weekend coverage is friendlier. Bold marks the party each group leans towards. 95% intervals are in docs/campaign-weeks.md. Polling day (Saturday 28 November) and the day after are left out of the 2026 row (§8.4).
 
 Both parties score higher on Saturdays and Sundays, in the 2026 live weeks and across the historical sample; with the teacher's own labels three of the four cells point the same way, by less. The party an outlet leans towards gains more at weekends in the 2026 live weeks and in ordinary historical months, and less clearly in past campaign months and the teacher's labels, so that part is tentative. One likely reason is that weekends carry fewer legislative clashes and more rallies, visits and local events. A week that is only partly collected and includes a weekend therefore reads high: read the newest week on the website once it is complete.
 
@@ -349,11 +351,11 @@ Both parties score higher on Saturdays and Sundays, in the 2026 live weeks and a
 
 ### 8.4 Polling day and after: a first look
 
-The vote was on 28 November. By CNA's count, the KMT won 11 of the 22 mayor and county-magistrate seats, the DPP 10 and an independent 1. [docs/election-2026.md](docs/election-2026.md) gives the tables; live articles only, data to the morning of 29 November.
+The vote was on 28 November. By CNA's count, the KMT won 11 of the 22 mayor and county-magistrate seats, the DPP 10 and an independent 1. [docs/election-2026.md](docs/election-2026.md) gives the tables; live articles only, data to 29 November.
 
 - **The order matches the 2022 local election.** Over the campaign, the 11 outlets with data in both years rank in nearly the same order as in October–November 2022 (Spearman 0.96).
-- **Most outlets moved towards the DPP in the final week.** Twelve of 13 moved in that direction over 23–27 November, nine of them by 0.09–0.17. That is about the size of the model's week-to-week shift, so the teacher check of election week (sent 30 November) decides whether it holds.
-- **On polling day and the day after, each camp was kinder to the other party.** DPP-leaning outlets scored the KMT about 0.3 higher than over the campaign, and KMT-leaning outlets scored the DPP about 0.2 higher (CTi +0.55), while scores for their own party held or fell. Coverage turned to victory and concession speeches and congratulations, and the gap between the parties narrowed at all 12 outlets with data. Both days were a weekend, but the weekend effect (§8.3) is 0.05–0.15 for both parties, too small to explain this.
+- **In the final week the two camps drew apart.** The decision model shows 12 of 13 outlets moving towards the DPP over 23–27 November, but the teacher's own labels on the election-week sample disagree: KMT-leaning outlets became more favourable to the KMT (+0.20) and DPP-leaning outlets more favourable to the DPP (−0.14); only CNA and PTS moved towards the DPP in both. The model under-scored the KMT-leaning outlets that week (its KMT slope was 0.71, just above the 0.70 alert line). Groups have 40–140 teacher-labelled articles, so the size of the change is uncertain; the direction follows the teacher.
+- **On polling day and the day after, each camp was kinder to the other party.** DPP-leaning outlets scored the KMT 0.24 higher than over the campaign, and KMT-leaning outlets scored the DPP 0.17 higher (CTi +0.48, China Times +0.30), while scores for their own party held or fell. Coverage turned to victory and concession speeches and congratulations, and the gap between the parties narrowed at 12 of 13 outlets (PTS, with 31 articles, is the exception). Live collection lost about five hours on the evening of 29 November and recovered only part of it. Both days were a weekend, but the weekend effect (§8.3) is 0.05–0.15 for both parties, too small to explain this.
 - **The negative coverage of the other party is mostly campaign sparring.** Over the campaign, 42–44% of strongly negative reports on the rival party have titles about attacks, controversies or investigations, and about 10% mention policy, records or plans. Only 9% of all political titles are about policy. When the title is about policy, each camp's tone towards the other party is far milder (−0.10 to −0.19, against about −0.70 for attack titles). Whether this leaves voters knowing candidates' controversies better than their records needs survey data, which this project does not have.
 
 ## 9. What did not work
@@ -521,7 +523,7 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
 
 本專案量化台灣 13 家新聞媒體 2012 至 2026 年間每個月如何呈現國民黨與民進黨，附不確定區間，只用公開資料與任何人都能重跑的方法。
 
-大型語言模型（LLM）Gemini 3.8 Flash 在看不到媒體名稱的情況下讀約 1.4 萬篇文章，替每個政黨打 −2（很負面）到 +2（很正面）的分數。接著訓練一個小型中文模型模仿這些分數，由它替其餘文章評分：目前共 387,186 篇，其中 272,911 篇是政治新聞。最後用隨機漫步模型平滑每家媒體的月平均。
+大型語言模型（LLM）Gemini 3.8 Flash 在看不到媒體名稱的情況下讀約 1.4 萬篇文章，替每個政黨打 −2（很負面）到 +2（很正面）的分數。接著訓練一個小型中文模型模仿這些分數，由它替其餘文章評分：目前共 434,434 篇，其中 303,276 篇是政治新聞。最後用隨機漫步模型平滑每家媒體的月平均。
 
 標籤用幾種方式檢查。各黨自己的新聞稿應該被判為對自己有利，實際上國民黨新聞稿判對 90%、民進黨新聞稿判對 94%。把文章中的黨名對調，分數應該跟著對調，剩下的偏差是 4 分量尺上的 0.07 分。另外三個不同公司的模型對媒體的排序幾乎相同（排名相關 0.96–0.99）。
 
@@ -583,7 +585,7 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
    小型中文模型學著模仿 LLM
                  │
                  ▼
-   替所有抽樣文章評分（387,186 篇）
+   替所有抽樣文章評分（434,434 篇）
                  │
                  ▼
    隨機漫步模型平滑每個「媒體 × 政黨 × 月」，
@@ -627,9 +629,9 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
 | 公視 | 2012 | 自家網站 |
 | 風傳媒 | 2014 | 自家網站 |
 | 鏡週刊 | 2016-11 | Internet Archive |
-| 中天（2026-11-12 加入） | 2026-01 | 自家網站的每月 sitemap；沒有政治版，從「要聞」版抽政治新聞；更早的年份正在檢查 Internet Archive |
+| 中天（2026-11-12 加入） | 2024-07 | 2024-07 到 2025-12 用 Internet Archive（ctinews.com），2026-01 起用自家網站的每月 sitemap；沒有政治版，從「要聞」版依關鍵字抽政治新聞；更早的中天快點TV（2013-12 到 2024-06）正在從 Internet Archive 收集 |
 
-**表 3.1** 各家媒體。中天於 2026 年 11 月 12 日加入，只有 2026 年 1 月起的資料，所以出現在網站與第 10 節，表 10.1 沒有它；中天新聞台在 2020 年 12 月失去執照，中天新聞網的文章清單只回溯到 2026 年 1 月。細節見 [docs/collection-status.md](docs/collection-status.md) 與 [docs/archive-url-schemes.md](docs/archive-url-schemes.md)。
+**表 3.1** 各家媒體。中天於 2026 年 11 月 12 日加入。中天新聞台在 2020 年 12 月失去執照，中天新聞網的文章清單只回溯到 2026 年 1 月，所以 2024 年 7 月到 2025 年底的文章來自 Internet Archive，每月最多 100 篇政治新聞；更早的中天快點TV（2013 年 12 月起）仍在收集。中天出現在網站與第 10 節，表 10.1 沒有它。細節見 [docs/collection-status.md](docs/collection-status.md) 與 [docs/archive-url-schemes.md](docs/archive-url-schemes.md)。
 
 ### 3.2 兩種收集方式
 
@@ -790,10 +792,12 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 | | 民進黨 | 298 | −0.075 | 0.80 | 否 |
 | 11/16–11/22 | 國民黨 | 331 | +0.065 | 0.76 | 否 |
 | | 民進黨 | 360 | −0.034 | 0.76 | 否 |
+| 11/23–11/29 | 國民黨 | 337 | +0.091 | 0.71 | 否 |
+| | 民進黨 | 379 | −0.042 | 0.83 | 否 |
 
 **表 8.1** 即時文章上的漂移（[docs/drift-monitor.md](docs/drift-monitor.md)）。
 
-在即時新聞上，模型給國民黨的分數比老師高約 0.1 分。我們測試過用即時批次重新擬合校準，每次留下一週當測試；被留下那週的偏移沒有縮小，所以沒有套用（第 9 節）。11/10–11/15 與 11/16–11/22 兩週國民黨偏移為 +0.059 與 +0.065，警示沒有連續出現，校準維持不變。
+在即時新聞上，模型給國民黨的分數比老師高約 0.1 分。我們測試過用即時批次重新擬合校準，每次留下一週當測試；被留下那週的偏移沒有縮小，所以沒有套用（第 9 節）。11/10 到 11/29 三週的國民黨偏移為 +0.059、+0.065 與 +0.091，警示沒有連續出現，校準維持不變。選舉週的國民黨斜率（0.71）接近警示線，對最後一週的影響見 8.4 節。
 
 ### 8.2 資料分界上的跳動
 
@@ -815,32 +819,32 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 
 趨勢圖跨過 8.2 節的分界做平滑，所以分界附近的變化有一部分來自資料本身。[docs/campaign-weeks.md](docs/campaign-weeks.md) 只用即時收集的文章（10/31 起刊出），所有數字都來自同一種收集方式。表 8.3 是完整週（週一到週日）的原始平均。
 
-| 媒體 | 11/02–11/08 | 11/09–11/15 | 11/16–11/22 | 變化 |
-|---|---:|---:|---:|---:|
-| 民視 | −1.40 | −1.16 | −1.33 | +0.07 |
-| 三立 | −0.96 | −0.72 | −0.85 | +0.11 |
-| 自由時報 | −0.49 | −0.39 | −0.44 | +0.05 |
-| 鏡週刊 | −0.47 | −0.41 | −0.41 | +0.05 |
-| 中央社 | −0.05 | +0.01 | −0.09 | −0.05 |
-| 公視 | +0.17 | +0.17 | +0.24 | +0.07 |
-| 東森 | +0.40 | +0.29 | +0.25 | −0.16 |
-| ETtoday | +0.33 | +0.42 | +0.40 | +0.06 |
-| TVBS | +0.33 | +0.48 | +0.42 | +0.09 |
-| 聯合報 | +0.56 | +0.50 | +0.49 | −0.07 |
-| 風傳媒 | +0.73 | +0.61 | +0.57 | −0.17 |
-| 中國時報 | +0.83 | +0.82 | +0.72 | −0.11 |
-| 中天 | — | +0.96 | +0.88 | −0.08 |
+| 媒體 | 11/02–11/08 | 11/09–11/15 | 11/16–11/22 | 11/23–11/29 | 變化 |
+|---|---:|---:|---:|---:|---:|
+| 民視 | −1.40 | −1.16 | −1.33 | −1.34 | +0.06 |
+| 三立 | −0.96 | −0.72 | −0.85 | −0.78 | +0.18 |
+| 自由時報 | −0.49 | −0.39 | −0.44 | −0.44 | +0.05 |
+| 鏡週刊 | −0.47 | −0.41 | −0.41 | −0.26 | +0.21 |
+| 中央社 | −0.05 | +0.01 | −0.09 | −0.11 | −0.06 |
+| 公視 | +0.17 | +0.17 | +0.24 | +0.18 | +0.02 |
+| 東森 | +0.40 | +0.29 | +0.25 | +0.26 | −0.14 |
+| ETtoday | +0.33 | +0.42 | +0.40 | +0.28 | −0.06 |
+| TVBS | +0.33 | +0.48 | +0.42 | +0.34 | +0.01 |
+| 聯合報 | +0.56 | +0.50 | +0.49 | +0.44 | −0.12 |
+| 風傳媒 | +0.73 | +0.61 | +0.57 | +0.53 | −0.20 |
+| 中國時報 | +0.83 | +0.82 | +0.72 | +0.64 | −0.19 |
+| 中天 | — | +0.96 | +0.88 | +0.66 | −0.30 |
 
 **表 8.3** 即時文章上的「國民黨 − 民進黨」原始週平均。變化為最後一週減第一週。中天 11/12 才加入即時收集。
 
-- **排序不變。**三週的排序都和歷史抽樣（第 10 節）相同：民視、三立在偏民進黨的一端，中國時報、中天在偏國民黨的一端，中央社、公視接近 0。
-- **短期起伏對得上單一新聞事件，幾天內就消退。**第二週民視、三立往中間移了約 0.24 分，原因是兩家對民進黨的分數在 11/09–11/12 下降，這幾天分數最低的文章主要是歌手羅大佑批評蔡英文與民進黨的發言；第三週兩家回到接近第一週的位置。偏國民黨媒體的國民黨分數在 11/17–11/20 下降（+0.20，期間平均 +0.31），這幾天分數最低的文章主要是水庫光電板爭議中民進黨對國民黨的反擊，以及國民黨內部對秦慧珠的處分。
-- **幾家偏國民黨的媒體第三週較低**（中國時報、東森、風傳媒低 0.11 到 0.17 分）。模型對國民黨的偏移每週相差約 0.1 分（表 8.1），這個大小的變化要再多幾週才能算是趨勢。
+- **排序不變。**四週的排序都和歷史抽樣（第 10 節）相同：民視、三立在偏民進黨的一端，中國時報、中天在偏國民黨的一端，中央社、公視接近 0。
+- **短期起伏對得上單一新聞事件，幾天內就消退。**第二週民視、三立往中間移了約 0.24 分，原因是兩家對民進黨的分數在 11/09–11/12 下降，這幾天分數最低的文章主要是歌手羅大佑批評蔡英文與民進黨的發言；第三週兩家回到接近第一週的位置。偏國民黨媒體的國民黨分數在 11/17–11/20 下降（+0.20，期間平均 +0.31），這幾天分數最低的文章主要是水庫光電板爭議中民進黨對國民黨的反擊，以及國民黨內部對秦慧珠的處分。11/25–11/26 又下降一次（+0.15，期間平均 +0.30），這幾天分數最低的文章主要是選前最後幾天民進黨對國民黨的攻擊：沈伯洋選前之夜場地被取消的爭議、「索羅斯補助」爭議中的反擊，以及賴清德、卓榮泰造勢時的批評。
+- **偏國民黨的媒體第四週較低**（中天、中國時報、風傳媒比第一週低 0.19 到 0.30 分）。這一週包含投票日與隔天，各陣營對另一黨變得友善；選舉週的老師核對也顯示決策模型低估了偏國民黨媒體當週的分數（8.4 節），所以這個下降主要來自模型與投票週末。
 
 | 資料 | 媒體 | 國民黨：週末 − 平日 | 民進黨：週末 − 平日 |
 |---|---|---:|---:|
-| 2026 即時，3 週 | 偏國民黨 | **+0.12** | +0.08 |
-| | 偏民進黨 | +0.07 | **+0.16** |
+| 2026 即時，4 週，不含 11/28–29 | 偏國民黨 | **+0.13** | +0.07 |
+| | 偏民進黨 | +0.07 | **+0.11** |
 | 歷史抽樣，選前月份 | 偏國民黨 | **+0.10** | +0.06 |
 | | 偏民進黨 | +0.15 | **+0.05** |
 | 歷史抽樣，其他月份 | 偏國民黨 | **+0.09** | +0.01 |
@@ -848,7 +852,7 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 | 歷史抽樣，老師的標籤 | 偏國民黨 | **+0.04** | +0.00 |
 | | 偏民進黨 | +0.11 | **+0.06** |
 
-**表 8.4** 週末的報導比較友善。粗體為該組媒體偏好的政黨；95% 區間見 docs/campaign-weeks.md。
+**表 8.4** 週末的報導比較友善。粗體為該組媒體偏好的政黨；95% 區間見 docs/campaign-weeks.md。投票日（11/28，週六）與隔天不列入 2026 年那一列（8.4 節）。
 
 週六、週日刊出的政治新聞，兩黨的分數都比平日高，2026 年即時資料與整個歷史抽樣都是如此；用老師自己的標籤重算，四項中有三項方向相同，幅度較小。媒體偏好的那一黨週末上升較多，這在 2026 年即時資料與歷史上的平常月份看得到，在過去的選前月份與老師的標籤裡較不明顯，目前只算初步觀察。可能的原因是週末立法院的攻防較少，造勢、參訪與地方活動的報導較多。因此只收集了部分天數、又剛好包含週末的那一週，分數會偏高；網站上最新一週的數字，要等整週收齊後再看。
 
@@ -856,11 +860,11 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 
 ### 8.4 投票日與選後：初步整理
 
-11 月 28 日投票。依中央社的整理，22 個縣市長中國民黨 11 席、民進黨 10 席、無黨籍 1 席。表格見 [docs/election-2026.md](docs/election-2026.md)；只用即時收集的文章，資料到 11 月 29 日上午。
+11 月 28 日投票。依中央社的整理，22 個縣市長中國民黨 11 席、民進黨 10 席、無黨籍 1 席。表格見 [docs/election-2026.md](docs/election-2026.md)；只用即時收集的文章，資料到 11 月 29 日。
 
 - **排序和 2022 年地方選舉幾乎一樣。** 兩次選舉都有資料的 11 家，整個選戰期間的排序和 2022 年 10–11 月的相關為 0.96。
-- **最後一週，多數媒體往民進黨方向移動。** 11 月 23–27 日，13 家中有 12 家往這個方向移動，其中 9 家移動 0.09–0.17 分。這和模型逐週的偏差差不多大，要看 11 月 30 日送出的選舉週老師核對結果才能確定。
-- **投票日與隔天，各陣營對另一黨變得友善。** 偏民進黨的媒體給國民黨的分數比選戰期間高約 0.3 分，偏國民黨的媒體給民進黨高約 0.2 分（中天 +0.55），對自己偏好政黨的分數持平或下降。報導轉向勝選感言、敗選致詞與互相祝賀，有資料的 12 家兩黨分數差全部縮小。這兩天是週末，但週末效應（8.3 節）兩黨都只有 0.05–0.15 分，解釋不了這麼大的變化。
+- **最後一週，兩個陣營的距離拉大。** 依決策模型，11 月 23–27 日 13 家中有 12 家往民進黨方向移動；但選舉週抽給老師模型的文章，用老師自己的標籤算，偏國民黨的媒體更偏國民黨（+0.20），偏民進黨的媒體更偏民進黨（−0.14），只有中央社與公視在兩種標籤下都往民進黨移動。決策模型這一週低估了偏國民黨媒體的分數（國民黨斜率 0.71，剛好高於 0.70 的警示線）。每組只有 40 到 140 篇老師標註，變化幅度不確定，方向以老師的標籤為準。
+- **投票日與隔天，各陣營對另一黨變得友善。** 偏民進黨的媒體給國民黨的分數比選戰期間高 0.24 分，偏國民黨的媒體給民進黨高 0.17 分（中天 +0.48、中國時報 +0.30），對自己偏好政黨的分數持平或下降。報導轉向勝選感言、敗選致詞與互相祝賀，13 家中有 12 家的兩黨分數差縮小（公視例外，只有 31 篇）。11 月 29 日晚間約五小時的即時收集中斷，事後只補回一部分。這兩天是週末，但週末效應（8.3 節）兩黨都只有 0.05–0.15 分，解釋不了這麼大的變化。
 - **對另一黨的負面報導，主要是選戰中的攻防與爭議。** 選戰期間，對另一黨強烈負面的報導，42–44% 的標題是攻防、爭議或偵辦，提到政見、政績或規劃的約一成；全部政治新聞的標題只有 9% 談政見。標題談政見時，各陣營對另一黨的語氣溫和得多（−0.10 到 −0.19，攻防類標題約 −0.70）。選民是否因此比較熟悉候選人的爭議、比較不熟悉政績，需要調查資料才能檢驗，本研究沒有這類資料。
 
 ## 9. 沒有用的做法

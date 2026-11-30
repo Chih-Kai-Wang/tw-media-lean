@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from campaign_weeks import ANN, CAMP, LIVE_FIRST, MODEL, NAME, OWN, add_cols, load_model  # noqa: E402
+from campaign_weeks import ANN, CAMP, LIVE_FIRST, MODEL, NAME, OWN, add_cols, load_meta, load_model  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 VOTE = "2026-11-28"
@@ -31,6 +31,31 @@ POLICY = r"政見|政績|政策|建設|承諾|發表會|願景|預算|交通|托
 ATTACK = (r"爆料|弊|貪|黑金|違法|起訴|涉嫌|涉案|抹黑|造謠|假訊息|醜聞|說謊|風波|爭議|打臉|嗆|轟|批|狠酸|酸|罵|告|收押|搜索|"
           r"偵辦|檢舉|賄|買票|脫黨|案")
 POLICY_TOPICS = {"cross_strait", "foreign_defense", "economy", "energy_environment", "social_welfare"}
+
+
+def teacher_live() -> pd.DataFrame:
+    """Teacher labels on the weekly live batches, with the decision model's scores for the same articles."""
+    meta = load_meta("news")
+    model = {}
+    for line in open(ANN / f"model_{MODEL}_news.jsonl", encoding="utf-8"):
+        d = json.loads(line)
+        P = d["label"]["parties"]
+        model[d["key"].split(":", 1)[1]] = (P["KMT"]["stance"] if P["KMT"]["mentioned"] else None,
+                                            P["DPP"]["stance"] if P["DPP"]["mentioned"] else None)
+    rows = []
+    for f in sorted(glob.glob(str(ANN / "vertex_gemini-3.8-flash_live_*.jsonl"))):
+        for line in open(f, encoding="utf-8"):
+            d = json.loads(line)
+            aid, lab = d["key"].split(":", 1)[1], d.get("label") or {}
+            if aid not in meta or not lab.get("political"):
+                continue
+            P = lab.get("parties") or {}
+            rows.append((*meta[aid], (P.get("KMT") or {}).get("stance"), (P.get("DPP") or {}).get("stance"),
+                         *model.get(aid, (None, None))))
+    df = pd.DataFrame(rows, columns=["outlet", "date", "tk", "td", "mk", "md"])
+    for c in ("tk", "td", "mk", "md"):
+        df[c] = pd.to_numeric(df[c], errors="coerce")
+    return df
 
 
 def campaign_titles() -> pd.DataFrame:
@@ -122,12 +147,33 @@ def main() -> None:
     for o in order:
         out.append(f"| {NAME[o]} | {f(early.gap.get(o))} | {f(final.gap.get(o))} | {f(final.gap.get(o) - early.gap.get(o))} | "
                    f"{f(final.kmt.get(o) - early.kmt.get(o))} | {f(final.dpp.get(o) - early.dpp.get(o))} |")
-    out += ["", "13 家中有 12 家在最後一週往民進黨方向移動，其中 9 家移動 0.09–0.17 分：偏民進黨的媒體對民進黨更友善，"
-            "偏國民黨的媒體對國民黨的分數下降。這個幅度和模型逐週的偏差（約 0.1 分）相當，"
-            "要等選舉週的老師抽樣核對後才能確定。", ""]
+    ch = (final.gap - early.gap).dropna()
+    out += ["", f"依決策模型，{len(ch)} 家中有 {int((ch < 0).sum())} 家在最後一週往民進黨方向移動"
+            f"（{int((ch <= -0.09).sum())} 家移動 0.09 分以上）。", ""]
+
+    # the teacher's own labels on the weekly live batches, same articles for both
+    t = teacher_live()
+    t = t[(t.date >= LIVE_FIRST) & (t.date <= FINAL[1])]
+    t["final"] = t.date >= FINAL[0]
+    t["camp"] = t.outlet.map(CAMP).fillna("mid")
+    out += ["**老師核對。** 每週抽給老師模型的即時文章（每家每天 5 篇），用老師自己的標籤與決策模型的分數各算一次「國民黨 − 民進黨」：", "",
+            "| 陣營 | 標籤 | 之前 | 最後一週 | 變化 | 篇數（之前／最後一週） |", "|---|---|---:|---:|---:|---:|"]
+    lab = {"blue": "偏國民黨", "green": "偏民進黨", "mid": "中央社、公視"}
+    for c in ("blue", "green", "mid"):
+        s = t[t.camp == c]
+        for who, k, d in (("老師", "tk", "td"), ("決策模型", "mk", "md")):
+            a = s[~s.final][k].mean() - s[~s.final][d].mean()
+            b = s[s.final][k].mean() - s[s.final][d].mean()
+            out.append(f"| {lab[c]} | {who} | {f(a)} | {f(b)} | {f(b - a)} | {int(s[~s.final][k].count())}／{int(s[s.final][k].count())} |")
+    out += ["", "老師的標籤沒有出現整體往民進黨移動的情形：偏國民黨的媒體在最後一週更偏國民黨，偏民進黨的媒體更偏民進黨，"
+            "兩個陣營的距離拉大；中央社與公視則往民進黨方向移動，老師與決策模型在這一點一致。"
+            "決策模型在最後一週給偏國民黨媒體的分數沒有跟著上升，所以上表看起來像是多數媒體往民進黨移動；"
+            "這和本週漂移監測中國民黨的斜率偏低（0.71，接近 0.70 的門檻）一致。"
+            "最後一週每組只有 40 到 140 篇老師標註，變化的幅度要保守看；方向以老師的標籤為準："
+            "選戰最後一週，兩個陣營各自更偏向自己支持的政黨。", ""]
 
     out += ["## 3. 投票日與隔天", "",
-            "11 月 28、29 日（29 日只到收集當下）和整個選戰期間比較。篇數少，只看方向。", "",
+            "11 月 28、29 日和整個選戰期間比較。篇數少，只看方向。", "",
             "| 媒體 | 選戰期間 | 投票日與隔天 | 國民黨分數變化 | 民進黨分數變化 | 篇數 |", "|---|---:|---:|---:|---:|---:|"]
     for o in order:
         out.append(f"| {NAME[o]} | {f(camp.gap.get(o))} | {f(after.gap.get(o))} | {f(after.kmt.get(o) - camp.kmt.get(o))} | "
@@ -137,12 +183,19 @@ def main() -> None:
         b = between(live[live.camp == c], LIVE_FIRST, "2026-11-27")
         out.append("")
         out.append(f"{label}合併：國民黨分數 {f(b.kmt.mean())} → {f(a.kmt.mean())}，民進黨分數 {f(b.dpp.mean())} → {f(a.dpp.mean())}。")
-    out += ["", "投票日與隔天，各陣營對另一個政黨的分數明顯上升：偏民進黨的媒體對國民黨上升約 0.3 分，"
-            "偏國民黨的媒體對民進黨上升約 0.2 分（中天 +0.55、中國時報 +0.39），對自己偏好政黨的分數則持平或下降，"
-            "所以有資料的 12 家，兩黨分數差全部縮小。選後報導以勝選感言、敗選致詞與互相祝賀為主，語氣比選戰期間緩和。"
+    gk = between(live[live.camp == "green"], VOTE, "2026-11-29").kmt.mean() - between(live[live.camp == "green"], LIVE_FIRST, "2026-11-27").kmt.mean()
+    bd = between(live[live.camp == "blue"], VOTE, "2026-11-29").dpp.mean() - between(live[live.camp == "blue"], LIVE_FIRST, "2026-11-27").dpp.mean()
+    both = pd.concat([camp.gap, after.gap], axis=1, keys=["a", "b"]).dropna()
+    wider = [o for o in both.index if abs(both.b[o]) >= abs(both.a[o])]
+    top = (after.dpp - camp.dpp)[[o for o in after.index if CAMP.get(o) == "blue"]].dropna().sort_values(ascending=False).head(2)
+    exc = ("（" + "、".join(f"{NAME[o]}例外，只有 {int(after.nk.get(o, 0))} 篇" for o in wider) + "）") if wider else ""
+    out += ["", f"投票日與隔天，各陣營對另一個政黨的分數明顯上升：偏民進黨的媒體對國民黨上升 {gk:.2f} 分，"
+            f"偏國民黨的媒體對民進黨上升 {bd:.2f} 分（" + "、".join(f"{NAME[o]} {f(v)}" for o, v in top.items()) + "），"
+            f"對自己偏好政黨的分數則持平或下降。有資料的 {len(both)} 家中，{len(both) - len(wider)} 家的兩黨分數差縮小{exc}。"
+            "選後報導以勝選感言、敗選致詞與互相祝賀為主，語氣比選戰期間緩和。"
             "11 月 28、29 日是週六、週日，週末兩黨分數都會上升約 0.05–0.15 分（[campaign-weeks.md](campaign-weeks.md) 第 3 節），"
             "但這裡另一個政黨的上升幅度大得多，偏好政黨又沒有跟著上升，所以週末效應解釋不了。"
-            "29 日的資料只到收集當下，數字會再變。", ""]
+            "11 月 29 日晚間約五小時的即時收集因資料庫被鎖而中斷，事後只補回一部分（民視補回最少）。", ""]
     # what the negative coverage of the other party is about
     t = campaign_titles()
     out += ["## 4. 負面報導談的是什麼", "",
