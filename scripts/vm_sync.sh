@@ -14,16 +14,28 @@ set -a; . ./.env; set +a
 G="gcloud --configuration=$TWM_GCLOUD_CONFIG"
 VM="$TWM_VM_NAME --zone=$TWM_VM_ZONE --project=$TWM_GCP_PROJECT --quiet"
 TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 LOCAL="'hist_ltn'"
+SSH_FLAGS="--ssh-flag=-oServerAliveInterval=30 --ssh-flag=-oServerAliveCountMax=3 --ssh-flag=-oConnectTimeout=20"
+SCP_FLAGS="--scp-flag=-oServerAliveInterval=30 --scp-flag=-oServerAliveCountMax=3 --scp-flag=-oConnectTimeout=20"
 
-$G compute ssh $VM --command='cd tw-media-lean && rm -f /tmp/hist.tgz /tmp/hist.sqlite &&
+$G compute ssh $VM $SSH_FLAGS --command='cd tw-media-lean && rm -f /tmp/hist.tgz /tmp/hist.sqlite /tmp/hist.files &&
   for i in 1 2 3 4 5; do sqlite3 -cmd ".timeout 60000" data/state.sqlite ".backup /tmp/hist.sqlite" && break; sleep 30; done &&
   [ -s /tmp/hist.sqlite ] &&
-  tar -czf /tmp/hist.tgz data/raw/hist_* data/cache /tmp/hist.sqlite 2>/dev/null; ls -la /tmp/hist.tgz'
-$G compute scp "$TWM_VM_NAME:/tmp/hist.tgz" "$TMP/" --zone="$TWM_VM_ZONE" --project="$TWM_GCP_PROJECT" --quiet
+  touch /tmp/last_sync.pending &&
+  { echo /tmp/hist.sqlite > /tmp/hist.files;
+    if [ -f /tmp/last_sync.ts ]; then
+      find data/raw/hist_* data/cache -type f -newer /tmp/last_sync.ts >> /tmp/hist.files 2>/dev/null || true;
+    else
+      find data/raw/hist_* data/cache -type f >> /tmp/hist.files 2>/dev/null || true;
+    fi;
+  } &&
+  tar -czf /tmp/hist.tgz -T /tmp/hist.files 2>/dev/null && ls -lh /tmp/hist.tgz'
+$G compute scp $SCP_FLAGS "$TWM_VM_NAME:/tmp/hist.tgz" "$TMP/" --zone="$TWM_VM_ZONE" --project="$TWM_GCP_PROJECT" --quiet
+$G compute ssh $VM $SSH_FLAGS --command='mv -f /tmp/last_sync.pending /tmp/last_sync.ts 2>/dev/null || true'
 tar -xzf "$TMP/hist.tgz" -C "$TMP"
 mkdir -p data/raw data/cache
-for d in "$TMP"/data/raw/hist_*; do case "$d" in *_wb|*/hist_ltn) ;; *)
+for d in "$TMP"/data/raw/hist_*; do [ -d "$d" ] || continue; case "$d" in *_wb|*/hist_ltn) ;; *)
   python3 - "$d" "data/raw/$(basename "$d")" <<'PY'
 import json, os, sys
 src, dst = sys.argv[1], sys.argv[2]
