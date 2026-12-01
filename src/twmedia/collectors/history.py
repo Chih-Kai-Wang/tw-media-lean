@@ -78,6 +78,13 @@ def interpolate_ids(anchors: list[list], month: str) -> tuple[int, int]:
     for k, (x, i) in enumerate(pts):  # IDs only grow with time: smooth out late-published or back-dated pages
         best = max(best, i)
         pts[k] = (x, best)
+    # Drop trailing/mid flat plateaus caused by backdated articles so extrapolation keeps a positive slope.
+    strict = [pts[0]]
+    for x, y in pts[1:]:
+        if y > strict[-1][1]:
+            strict.append((x, y))
+    if len(strict) >= 2:
+        pts = strict
     xs = [p[0] for p in pts]
 
     def at(o: int) -> int:
@@ -366,6 +373,8 @@ def collect(outlet: str, cfg: dict, client: PoliteClient, store: Store, first: s
     todo = [m for m in months(first, last)]
     in_range = set(todo)
     listing_failures: dict[str, int] = {}
+    stale_rounds: dict[str, int] = {}
+    consec_net_err = 0
     while todo:
         next_round = []
         for month in todo:
@@ -394,10 +403,12 @@ def collect(outlet: str, cfg: dict, client: PoliteClient, store: Store, first: s
                 pa[1] = per_month * max_attempt_ratio  # nothing more to draw for this month
                 _save_progress(store, source, month, pa)
                 continue
+            new_in_round = 0
             for url, stream, num in urls:
                 item_id = hashlib.sha1(url.encode()).hexdigest()
                 if store.is_seen(source, item_id):
                     continue
+                new_in_round += 1
                 pa[1] += 1
                 rules = {k: v for k, v in h.items() if k != "streams"} | sampler.streams[stream]  # a stream may override
                 try:
@@ -410,13 +421,19 @@ def collect(outlet: str, cfg: dict, client: PoliteClient, store: Store, first: s
                     _save_progress(store, source, month, pa)
                     return stats
                 except Exception as e:
-                    if not online():  # our connection dropped, not the site: undo the attempt and wait
-                        pa[1] -= 1
+                    pa[1] -= 1  # transport errors are excluded from valid sample attempts
+                    if not online():  # our connection dropped: wait
                         wait_for_network(source)
                         continue
                     log.warning("%s fetch failed %s: %s", source, url, e)
                     stats["failed"] += 1
+                    consec_net_err += 1
+                    if consec_net_err >= 10:
+                        stats["stopped"] = f"consecutive fetch errors ({consec_net_err}): {e}"
+                        _save_progress(store, source, month, pa)
+                        return stats
                     continue
+                consec_net_err = 0
                 if r.is_redirect and rules.get("redirect_means_other"):
                     store.save(source, item_id, {"url": url, "month": month, "redirect": r.headers.get("location"),
                                                  "political_guess": False})
@@ -453,6 +470,14 @@ def collect(outlet: str, cfg: dict, client: PoliteClient, store: Store, first: s
                     stats["political"] += 1
                 else:
                     stats["other"] += 1
+            if new_in_round == 0:
+                stale_rounds[month] = stale_rounds.get(month, 0) + 1
+                if stale_rounds[month] >= 8:
+                    log.info("%s %s candidate pool exhausted after %d stale rounds (political=%d, attempts=%d)",
+                             source, month, stale_rounds[month], pa[0], pa[1])
+                    continue
+            else:
+                stale_rounds[month] = 0
             _save_progress(store, source, month, pa)
             next_round.append(month)
         todo = next_round

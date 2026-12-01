@@ -54,7 +54,7 @@ for name in os.listdir(src):
 PY
   ;; esac; done
 cp -R "$TMP"/data/cache/. data/cache/ 2>/dev/null || true
-sqlite3 data/state.sqlite "
+sqlite3 -cmd ".timeout 300000" data/state.sqlite "
   ATTACH '$TMP/tmp/hist.sqlite' AS vm;
   CREATE TABLE IF NOT EXISTS history_progress (source TEXT, month TEXT, political INT, attempts INT, PRIMARY KEY (source, month));
   CREATE TABLE IF NOT EXISTS history_anchor (source TEXT, stream INT, day TEXT, id INT);

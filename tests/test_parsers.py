@@ -181,3 +181,57 @@ def test_history_observed_ids_correct_the_anchors():
     s.observe(0, 9500, "2016-04-01T08:00:00")
     ids = [n for _, _, n in s.candidates("2016-03", 20)]
     assert all(9000 <= n < 9500 for n in ids)
+
+
+def test_history_interpolation_ignores_backdated_plateau():
+    from twmedia.collectors.history import interpolate_ids
+
+    anchors = [["2026-10-01", 10000], ["2026-11-01", 20000], ["2026-11-15", 5000]]
+    lo, hi = interpolate_ids(anchors, "2026-12")
+    assert hi > lo >= 20000
+
+
+def test_history_collect_stops_when_candidates_exhausted(tmp_path):
+    import hashlib
+
+    from twmedia.collectors.history import collect
+
+    store = Store(tmp_path)
+    for d in range(1, 31):
+        u = f"https://x.test/202611{d:02d}1"
+        store.save("hist_test", hashlib.sha1(u.encode()).hexdigest(), {"url": u})
+
+    class DummyClient:
+        calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            raise AssertionError("should not fetch already-seen URLs")
+
+    cfg = {"history": {"method": "date_seq", "template": "https://x.test/{date:%Y%m%d}{seq:01d}", "seq_min": 1, "seq_max": 1}}
+    client = DummyClient()
+    res = collect("test", cfg, client, store, "2026-11", "2026-11", per_month=300, round_size=10)
+    assert client.calls == 0
+    assert res["stopped"] is None
+
+
+def test_history_collect_stops_on_consecutive_transport_errors(tmp_path, monkeypatch):
+    from twmedia.collectors.history import collect
+
+    monkeypatch.setattr("twmedia.collectors.history.online", lambda: True)
+    store = Store(tmp_path)
+
+    class FailClient:
+        calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            raise httpx.ConnectError("dead proxy")
+
+    cfg = {"history": {"method": "date_seq", "template": "https://x.test/{date:%Y%m%d}{seq:04d}", "seq_min": 1, "seq_max": 500}}
+    client = FailClient()
+    res = collect("test", cfg, client, store, "2026-11", "2026-11", per_month=300, round_size=15)
+    assert client.calls == 10
+    assert res["stopped"] and "consecutive fetch errors (10)" in res["stopped"]
+    row = store._db.execute("SELECT political, attempts FROM history_progress WHERE source='hist_test' AND month='2026-11'").fetchone()
+    assert row == (0, 0)
