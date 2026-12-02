@@ -4,7 +4,7 @@
 
 [English](#english) · [繁體中文](#繁體中文)
 
-> **Status, 29 November 2026.** These are early results. The 2026 local elections were held on 28 November; §8.4 gives a first look at polling day and after. Observation continues until 28 December, and the election-period numbers may change after the model check (§8). The scores describe how news reports present each party.
+> **Status, 2 December 2026.** These are early results. The 2026 local elections were held on 28 November; §8.4 gives a first look at polling day and after. Observation continues until 28 December, and the election-period numbers may change after the model check (§8). The scores describe how news reports present each party.
 
 ---
 
@@ -14,7 +14,7 @@
 
 This project measures how 13 Taiwanese news outlets present the Kuomintang (KMT) and the Democratic Progressive Party (DPP), month by month from 2012 to 2026, with uncertainty intervals, using only public data and methods anyone can rerun.
 
-A large language model (LLM), Gemini 3.8 Flash, reads about 14,000 articles without seeing the outlet's name and scores each party from −2 (very negative) to +2 (very positive). A small Chinese text model is then trained to imitate those scores, and it scores the remaining articles: 434,434 so far, of which 303,276 are political. A random-walk model smooths each outlet's monthly averages.
+A large language model (LLM), Gemini 3.8 Flash, reads about 14,000 articles without seeing the outlet's name and scores each party from −2 (very negative) to +2 (very positive). A small Chinese text model is then trained to imitate those scores, and it scores the remaining articles: 454,912 so far, of which 316,465 are political. A random-walk model smooths each outlet's monthly averages.
 
 The labels are checked in several ways. Each party's own press releases should read as positive for that party, and they do: 90% of KMT releases and 94% of DPP releases. Swapping the party names in an article should swap the scores; the leftover effect is 0.07 points on a 4-point scale. Three other models from different companies rank the outlets almost the same way (rank correlation 0.96–0.99).
 
@@ -76,7 +76,7 @@ The two parties are scored separately, each on its own scale. An outlet can be h
    a small Chinese model learns to imitate the LLM
                  │
                  ▼
-   it scores every sampled article (434,434)
+   it scores every sampled article (454,912)
                  │
                  ▼
    a random-walk model smooths each outlet × party × month,
@@ -296,15 +296,15 @@ Most outlets' KMT scores step up between September (historical sample) and Octob
 
 | Cause | Size (median across outlets) |
 |---|---|
-| Whole step, KMT, politics section only | +0.22 (DPP +0.02) |
-| The usual pre-election rise in the historical sample, the same months in 2014 / 2018 / 2022 / 2026 | +0.07 / +0.11 / +0.12 / +0.14 |
-| The two ways of collecting, compared on the same month (October 2026, three outlets) | +0.05 to +0.15 (DPP −0.07 to +0.01) |
-| The model is more lenient to the KMT than the teacher on live articles | +0.09 (DPP −0.06) |
+| Whole step, KMT, politics section only | +0.25 (DPP +0.03) |
+| The usual pre-election rise in the historical sample, the same months in 2014 / 2018 / 2022 / 2026 | +0.06 / +0.11 / +0.12 / +0.24 |
+| The two ways of collecting, compared on the same month: October 2026 (3 outlets) / November 2026 (10 outlets) | +0.08 (−0.07) / +0.05 (DPP −0.01) |
+| The model is more lenient to the KMT than the teacher on live articles | +0.08 (DPP −0.05) |
 | Other sections in the live feed | matters mostly for United Daily News |
 
 **Table 8.2.** Why the trends step up at the boundary.
 
-Most of the step across this boundary is therefore explained by the data and the model. About half of the KMT step is the usual pre-election rise, which the historical sample shows for 2026 as well; most of the rest comes with the change of collection, of which the model's leniency on live articles is one part. The website says so next to the charts.
+Most of the step across this boundary is therefore explained by the data and the model. With the November 2026 historical sample completed across 10 outlets, the usual pre-election rise inside the historical sample itself (+0.24) already accounts for most of the politics-section step (+0.25); the pure collection difference in the November same-month comparison is small (median +0.05 for the KMT, −0.01 for the DPP). The website says so next to the charts.
 
 ### 8.3 The campaign weeks so far
 
@@ -517,13 +517,13 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
 
 **公開、可重現的研究 · 程式碼、方法與初步結果 · [網站](https://chih-kai-wang.github.io/tw-media-lean/)**
 
-> **狀態（2026 年 11 月 29 日）**：這是初步結果。2026 年九合一選舉已於 11 月 28 日投票，選後初步整理見 8.4 節；觀測持續到 12 月 28 日，選舉期間的數字在模型核對後可能改變。分數描述的是新聞怎麼呈現各政黨。
+> **狀態（2026 年 12 月 2 日）**：這是初步結果。2026 年九合一選舉已於 11 月 28 日投票，選後初步整理見 8.4 節；觀測持續到 12 月 28 日，選舉期間的數字在模型核對後可能改變。分數描述的是新聞怎麼呈現各政黨。
 
 ## 摘要
 
 本專案量化台灣 13 家新聞媒體 2012 至 2026 年間每個月如何呈現國民黨與民進黨，附不確定區間，只用公開資料與任何人都能重跑的方法。
 
-大型語言模型（LLM）Gemini 3.8 Flash 在看不到媒體名稱的情況下讀約 1.4 萬篇文章，替每個政黨打 −2（很負面）到 +2（很正面）的分數。接著訓練一個小型中文模型模仿這些分數，由它替其餘文章評分：目前共 434,434 篇，其中 303,276 篇是政治新聞。最後用隨機漫步模型平滑每家媒體的月平均。
+大型語言模型（LLM）Gemini 3.8 Flash 在看不到媒體名稱的情況下讀約 1.4 萬篇文章，替每個政黨打 −2（很負面）到 +2（很正面）的分數。接著訓練一個小型中文模型模仿這些分數，由它替其餘文章評分：目前共 454,912 篇，其中 316,465 篇是政治新聞。最後用隨機漫步模型平滑每家媒體的月平均。
 
 標籤用幾種方式檢查。各黨自己的新聞稿應該被判為對自己有利，實際上國民黨新聞稿判對 90%、民進黨新聞稿判對 94%。把文章中的黨名對調，分數應該跟著對調，剩下的偏差是 4 分量尺上的 0.07 分。另外三個不同公司的模型對媒體的排序幾乎相同（排名相關 0.96–0.99）。
 
@@ -585,7 +585,7 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
    小型中文模型學著模仿 LLM
                  │
                  ▼
-   替所有抽樣文章評分（434,434 篇）
+   替所有抽樣文章評分（454,912 篇）
                  │
                  ▼
    隨機漫步模型平滑每個「媒體 × 政黨 × 月」，
@@ -805,15 +805,15 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 
 | 原因 | 幅度（各媒體中位數） |
 |---|---|
-| 整體跳動，國民黨，只看政治版 | +0.22（民進黨 +0.02） |
-| 歷史抽樣中的選前固定上升，2014／2018／2022／2026 同月份 | +0.07／+0.11／+0.12／+0.14 |
-| 同一個月比較兩種收集方式（2026 年 10 月，3 家媒體） | +0.05 至 +0.15（民進黨 −0.07 至 +0.01） |
-| 在即時文章上，模型對國民黨比老師寬鬆 | +0.09（民進黨 −0.06） |
+| 整體跳動，國民黨，只看政治版 | +0.25（民進黨 +0.03） |
+| 歷史抽樣中的選前固定上升，2014／2018／2022／2026 同月份 | +0.06／+0.11／+0.12／+0.24 |
+| 同一個月比較兩種收集方式：2026 年 10 月（3 家）／11 月（10 家） | +0.08（−0.07）／+0.05（民進黨 −0.01） |
+| 在即時文章上，模型對國民黨比老師寬鬆 | +0.08（民進黨 −0.05） |
 | 即時收集包含其他版面 | 主要影響聯合報 |
 
 **表 8.2** 趨勢在分界上往上跳的原因。
 
-國民黨的跳動約有一半是選前的固定上升，歷史抽樣在 2026 年同樣看得到；其餘大多來自收集方式的改變，模型在即時文章上的寬鬆是其中一部分。網站在圖旁註明了這一點。
+補齊 10 家媒體的 2026 年 11 月歷史抽樣後，純歷史抽樣本身的選前上升（+0.24）已占政治版跳動（+0.25）的絕大部分，11 月同月雙管道的純收集方式差異較小（中位數國民黨 +0.05、民進黨 −0.01）。網站在圖旁註明了這一點。
 
 ### 8.3 選戰期間的週資料
 

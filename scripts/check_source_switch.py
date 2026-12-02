@@ -100,9 +100,9 @@ def main() -> None:
             if kind == "hist" and pub[:4] in YEARS and pub[5:7] in ("08", "09", "10", "11"):
                 for p, v in s.items():
                     season[(pub[:4], outlet, p, "before" if pub[5:7] < "10" else "after")].append(v)
-            if pub == "2026-10" and (kind == "hist" or grp == "pol"):  # the same month through both pipelines
+            if pub in ("2026-10", "2026-11") and (kind == "hist" or grp == "pol"):  # the same month through both pipelines
                 for p, v in s.items():
-                    same[(outlet, p, kind)].append(v)
+                    same[(pub, outlet, p, kind)].append(v)
             if grp:
                 for p, v in s.items():
                     switch[(outlet, p, grp)].append(v)
@@ -166,28 +166,52 @@ def main() -> None:
                 L.append(f"| {y if y != '2026' else '2026（歷史抽樣補到的月份）'} | {NAME[p]} | {len(v)} | {np.median(v):+.2f} | {min(v):+.2f} 至 {max(v):+.2f} |")
 
     T4 = ["\n## 4. 同一個月，兩種收集方式\n",
-          "2026 年 10 月同時有歷史抽樣（事後補抽，政治版）與即時收集的政治版文章。差異 = 即時政治版平均 − 歷史抽樣平均；"
+          "2026 年 10 月與 11 月同時有歷史抽樣（事後補抽，政治版）與即時收集的政治版文章。差異 = 即時政治版平均 − 歷史抽樣平均；"
           "兩者是同月份、同版面的不同文章，差異反映收集方式本身。\n",
-          "| 媒體 | 政黨 | 歷史抽樣 | 即時 政治版 | 差異 |", "|---|---|---|---|---|"]
+          "| 月份 | 媒體 | 政黨 | 歷史抽樣 | 即時 政治版 | 差異 |", "|---|---|---|---|---|---|"]
     pub4 = defaultdict(list)
-    for o in sorted({k[0] for k in same}, key=lambda o: names.get(o, o)):
-        for p in PARTIES:
-            h, n = same.get((o, p, "hist"), []), same.get((o, p, "news"), [])
-            if len(h) >= 20 and len(n) >= 20:
-                pub4[p].append((o, np.mean(n) - np.mean(h)))
-                T4.append(f"| {names.get(o, o)} | {NAME[p]} | {fmt(h)} | {fmt(n)} | {np.mean(n) - np.mean(h):+.2f} |")
-    if pub4:  # needs the October historical sample
+    for ym in ("2026-10", "2026-11"):
+        for o in sorted({k[1] for k in same if k[0] == ym}, key=lambda o: names.get(o, o)):
+            for p in PARTIES:
+                h, n = same.get((ym, o, p, "hist"), []), same.get((ym, o, p, "news"), [])
+                if len(h) >= 20 and len(n) >= 20:
+                    pub4[(ym, p)].append((o, np.mean(n) - np.mean(h)))
+                    T4.append(f"| {ym} | {names.get(o, o)} | {NAME[p]} | {fmt(h)} | {fmt(n)} | {np.mean(n) - np.mean(h):+.2f} |")
+    for ym in ("2026-10", "2026-11"):
+        parts = [
+            f"{NAME[p]}中位數 {np.median([x for _, x in pub4[(ym, p)]]):+.2f}"
+            f"（{min(x for _, x in pub4[(ym, p)]):+.2f} 至 {max(x for _, x in pub4[(ym, p)]):+.2f}，{len(pub4[(ym, p)])} 家）"
+            for p in PARTIES if pub4[(ym, p)]
+        ]
+        if parts:
+            T4.append(f"\n{ym} 跨媒體：" + "；".join(parts) + "。")
+    if pub4:
         L += T4
+
+    def fmt_pub4_line(ym: str) -> str:
+        parts = []
+        for p in PARTIES:
+            vals = [x for _, x in pub4.get((ym, p), [])]
+            if vals:
+                parts.append(f"{NAME[p]} {min(vals):+.2f} 至 {max(vals):+.2f}（中位數 {np.median(vals):+.2f}，{len(vals)} 家）")
+        return f"{ym}：{('、'.join(parts))}" if parts else ""
+
+    same_desc = "；".join(s for s in (fmt_pub4_line("2026-10"), fmt_pub4_line("2026-11")) if s)
+    tm_parts = []
+    for p in PARTIES:
+        if ("*", p) in tm:
+            t_arr, e_arr = map(np.array, tm[("*", p)])
+            tm_parts.append(f"{NAME[p]} {e_arr.mean() - t_arr.mean():+.2f}")
+    tm_desc = f"；目前全體即時批次：{'、'.join(tm_parts)}" if tm_parts else ""
 
     L += ["\n## 判讀\n",
           "- **版面組成**：即時收集包含地方、社會等版面，那些版面的分數可能與政治版不同。聯合報最明顯：只看政治版，國民黨與 8–9 月幾乎相同，"
           "整體的上升幾乎全來自其他版面。但多數媒體只看政治版，變化與全部文章差不多，所以版面組成只解釋一部分",
-          "- **模型偏寬鬆**：在即時新聞上，模型給國民黨的分數平均比老師高（表 2），與漂移監測一致，各媒體程度不同。"
+          f"- **模型偏寬鬆**：在即時新聞上，模型給國民黨的分數平均比老師高（表 2{tm_desc}），與漂移監測一致，各媒體程度不同。"
           "漂移監測在 11/07–11/09 警示一次，11/10–11/15 回到門檻內，所以校準維持不變",
-          "- **選前的固定變化**：同一套歷史抽樣在 2014、2018、2022 年都看得到國民黨選前上升，2026 年補抽到的媒體也一樣（表 3），"
-          "約占國民黨整體跳動的一半",
-          "- **收集方式本身**：同一個月（2026 年 10 月）比較兩種收集方式，即時政治版的國民黨分數比歷史抽樣高 0.05 至 0.15（表 4，3 家媒體），"
-          "民進黨則持平或略低。這個差異包含模型在即時文章上的寬鬆",
+          "- **選前的固定變化**：同一套歷史抽樣在 2014、2018、2022 年都看得到國民黨選前上升（+0.06 至 +0.12），"
+          "2026 年補抽的 10 家媒體上升幅度更大（+0.24，表 3），已能解釋大部分的政治版跳動",
+          f"- **收集方式本身**：同一個月比較兩種收集方式，即時政治版減歷史抽樣的差異為 {same_desc}（表 4）。這個差異包含模型在即時文章上的寬鬆",
           "- 因此，分界前後的變化大部分可以由選前的固定變化、收集方式（含模型偏差）與版面組成解釋。網站在這段期間加註說明；每週新批次進來後重算本文件"]
     full_text = "\n".join(L) + "\n"
     private = ROOT / "private" / "source-switch-full.md"
@@ -207,7 +231,8 @@ def main() -> None:
          "| 項目 | 媒體數 | 中位數 | 範圍 |", "|---|---|---|---|"]
     for p in PARTIES:
         P += [summary(pub1[(p, "all")], f"{NAME[p]}，全部文章"), summary(pub1[(p, "pol")], f"{NAME[p]}，只看政治版")]
-    P += ["\n聯合報是唯一只看政治版後變化接近 0 的媒體（國民黨約 −0.04），其餘媒體只看政治版，變化與全部文章差不多。\n",
+    udn_pol = next((f"{v:+.2f}" for o, v in pub1[("KMT", "pol")] if o == "udn"), "約 −0.04")
+    P += [f"\n聯合報是唯一只看政治版後變化接近 0 的媒體（國民黨 {udn_pol}），其餘媒體只看政治版，變化與全部文章差不多。\n",
           "## 2. 模型與老師在同一批即時新聞上的差異\n",
           f"選舉期間每週的即時新聞批次由老師模型 `{TEACHER}` 標註（[drift-monitor.md](drift-monitor.md)）。差異 = 模型平均 − 老師平均。\n",
           "| 政黨 | 篇數 | 老師 | 模型 | 差異 |", "|---|---|---|---|---|", *pub2["KMT"], *pub2["DPP"],
@@ -216,8 +241,13 @@ def main() -> None:
     P += [rest[rest.index("## 3."):rest.index("## 4." if pub4 else "## 判讀")].rstrip() + "\n"]
     if pub4:
         P += ["## 4. 同一個月，兩種收集方式\n",
-              "2026 年 10 月同時有歷史抽樣（事後補抽，政治版）與即時收集的政治版文章。差異 = 即時政治版平均 − 歷史抽樣平均。\n",
-              "| 項目 | 媒體數 | 中位數 | 範圍 |", "|---|---|---|---|"] + [summary(pub4[p], NAME[p]) for p in PARTIES if pub4[p]] + [""]
+              "2026 年 10 月與 11 月同時有歷史抽樣（事後補抽，政治版）與即時收集的政治版文章。差異 = 即時政治版平均 − 歷史抽樣平均。\n",
+              "| 月份 | 項目 | 媒體數 | 中位數 | 範圍 |", "|---|---|---|---|---|"]
+        for ym in ("2026-10", "2026-11"):
+            for p in PARTIES:
+                if pub4[(ym, p)]:
+                    P.append(f"| {ym} {summary(pub4[(ym, p)], NAME[p])[1:]}")
+        P.append("")
     P += [interp]
     (ROOT / "docs" / "source-switch.md").write_text("\n".join(P), encoding="utf-8")
     print("\n".join(P))
