@@ -106,15 +106,16 @@
   <p class="muted">實線是平滑後的平均，色帶是 95% 可信區間；文章少或樣本不穩的時期區間較寬。灰色直線是事先列出的已知事件（政黨輪替、控制者或董事長變更），模型在那一期允許較大的變動，但不指定方向。把游標移到圖上、或用方向鍵，可看每期數字。</p>
   <div class="grid" id="grid"></div>
 
-  <h2>選後初步整理</h2>
-  <p class="muted">11/28 投票。只用 10/31 起即時收集的文章，資料到 11/29；選舉週已用老師模型的標籤核對。</p>
+  <h2>選戰與選後結案整理</h2>
+  <p class="muted">11/28 投票，即時觀測至 12/20 結案；選戰期與選後三週皆已用老師模型的標籤核對。</p>
   <ul>
     <li><strong>各家的相對位置和 2022 年選舉幾乎一樣。</strong>投票前的整個選戰期間，11 家兩次選舉都有資料的媒體，排序和 2022 年同期的相關為 0.96：民視、三立在偏民進黨的一端，中國時報、中天在偏國民黨的一端，中央社、公視接近 0。</li>
     <li><strong>最後一週，兩個陣營的距離拉大，主要在偏國民黨的一側。</strong>用老師模型自己的標籤核對選舉週的抽樣（每家每天 15 篇），偏國民黨的媒體在投票前五天更偏國民黨，偏民進黨的媒體略為更偏民進黨；決策模型這一週低估了偏國民黨媒體的變化，所以原本看起來像是多數媒體往民進黨移動。</li>
     <li><strong>投票當晚，各陣營對另一黨變得友善。</strong>投票日與隔天，偏民進黨的媒體對國民黨的分數上升約 0.24 分，偏國民黨的媒體對民進黨上升約 0.17 分（中天 +0.48），對自己偏好政黨的分數持平或下降。選後報導以勝選感言、敗選致詞與互相祝賀為主，13 家中有 12 家兩黨分數差縮小。</li>
     <li><strong>對另一黨的負面報導，主要是攻防與爭議。</strong>選戰期間，對另一黨強烈負面的報導，四成多的標題是攻防、爭議或偵辦，談政見政績的約一成；全部政治新聞只有 9% 的標題談政見。談政見時，各陣營對另一黨的語氣溫和得多。選民是否因此比較熟悉候選人的爭議、比較不熟悉政績，需要調查資料才能檢驗。</li>
+    <li><strong>選後三週（11/30–12/20），兩陣營距離明顯收斂。</strong>依老師模型的直接標註，相較選戰期間（11/03–11/27），偏國民黨媒體與偏民進黨媒體的平均差距從 1.41 分縮小至 0.83 分：偏國民黨媒體從 +0.55 降至 +0.14（主因國民黨分數下降），偏民進黨媒體從 −0.85 移至 −0.69（主因民進黨分數下降），中央社與公視幾乎持平。</li>
   </ul>
-  <p class="muted">表格見<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/election-2026.md">2026 九合一選戰的初步整理</a>；媒體在 Facebook 上付費推廣的政治與議題廣告見<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/meta-ads.md">Meta 廣告檔案庫</a>。</p>
+  <p class="muted">表格見<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/election-2026.md">2026 九合一選戰整理</a>與<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/post-election-summary.md">選後三週結案觀察</a>；媒體在 Facebook 上付費推廣的政治與議題廣告見<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/meta-ads.md">Meta 廣告檔案庫</a>。</p>
 
   <h2>選戰期間的觀察</h2>
   <p class="muted">只用 10/31 起即時收集的文章，避開收集方式改變造成的跳動；數字是完整週（週一到週日）的原始平均，到 11/29。</p>
@@ -138,7 +139,7 @@
 
   <h2>怎麼算的</h2>
   <ul>
-    <li>約 1.4 萬篇新聞與政黨新聞稿先由大型語言模型 Gemini 3.8 Flash 依同一份<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/codebook.md">標註規則</a>判斷，模型看不到媒體名稱。再用這些判斷訓練一個自己的中文決策模型，替其餘四十多萬篇文章評分（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/decision-model.md">說明</a>）。另外三個不同公司的模型標了同一批 2,836 篇，各媒體的排序與 Gemini 幾乎相同（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/jury-agreement.md">陪審團一致性</a>）。</li>
+    <li>約 1.4 萬篇新聞與政黨新聞稿先由大型語言模型 Gemini 3.8 Flash 依同一份<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/codebook.md">標註規則</a>判斷，模型看不到媒體名稱。再用這些判斷訓練一個自己的中文決策模型，替其餘約五十六萬篇文章評分（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/decision-model.md">說明</a>）。另外三個不同公司的模型標了同一批 2,836 篇，各媒體的排序與 Gemini 幾乎相同（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/jury-agreement.md">陪審團一致性</a>）。</li>
     <li>作者沒有自己標註：擔心自己的標註會帶入個人主觀傾向，人力也不足以標註數萬篇，所以改用語言模型，並找不同公司的模型互相對照。正確性另外用自動方法檢查：政黨自己的新聞稿要判對、把文中黨名與人名對調後分數要跟著對調、不同模型要一致、換一種提示詞說法結論不變。結果見 <a href="https://github.com/Chih-Kai-Wang/tw-media-lean/tree/main/docs">docs/</a>。</li>
     <li>每家媒體、每個政黨的分數用隨機漫步模型平滑（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/trend-model.md">趨勢模型</a>）。選舉期間每週抽樣，比對決策模型與 LLM 陪審員是否仍一致（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/drift-monitor.md">漂移監測</a>）。</li>
     <li>網站只公開彙總分數，不公開新聞原文與任何個人資料（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/privacy.md">隱私權政策</a>）。程式與方法全部開源。</li>
@@ -147,7 +148,7 @@
   <h2>讀圖時要注意</h2>
   <ul>
     <li>分數衡量的是報導怎麼呈現政黨。執政黨通常承受較多批評，所以同一家媒體在不同執政期間的分數，部分反映的是誰在執政。</li>
-    <li><strong>選舉期間的週資料是初步結果。</strong>在 11 月刊出的新聞上，決策模型給國民黨的分數平均比 Gemini 高約 0.1 分。11/07–09 這一週曾超過警示門檻，之後兩週都在門檻內；重新校準在逐週留出的測試中沒有改善，所以沒有套用（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/drift-monitor.md">漂移監測</a>）。</li>
+    <li><strong>選後三週（11/30–12/20）決策模型出現漂移。</strong>選戰期間（11/10–29）偏差維持在門檻內，選後三週兩黨皆連續觸發警示（國民黨斜率 0.51–0.58，民進黨偏移 −0.10 至 −0.19）；重新校準在逐週留出測試中讓每週平均絕對差升高，因此維持原校準，選後週變化以老師模型的直接標註為準（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/drift-monitor.md">漂移監測</a>、<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/post-election-summary.md">選後結案觀察</a>）。</li>
     <li>決策模型目前不給民眾黨立場分數：民眾黨相關的訓練文章太少，分數不夠穩定，所以這裡只呈現國民黨與民進黨。</li>
     <li>所有標籤都來自語言模型，可信度仰賴上述自動檢驗；陪審員意見不一致的文章另外<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/jury-disagreements.md">列出</a>，供讀者自行判斷。</li>
     <li>歷史資料受各家網站保留期限與 Internet Archive 存檔範圍限制，部分媒體早期樣本較少，或較晚才有資料（<a href="https://github.com/Chih-Kai-Wang/tw-media-lean/blob/main/docs/collection-status.md">收集狀態</a>）。</li>

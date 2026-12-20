@@ -44,8 +44,8 @@ def amount(x: dict) -> int:
 
 
 def load(preset: str) -> tuple[str, list[dict]]:
-    files = sorted(glob.glob(str(RAW / "report_TW_*" / f"FacebookAdLibraryReport_*_TW_{preset}_advertisers.csv")))
-    f = files[-1]
+    files = glob.glob(str(RAW / "report_TW_*" / f"FacebookAdLibraryReport_*_TW_{preset}_advertisers.csv"))
+    f = max(files, key=lambda p: re.search(r"Report_(\d{4}-\d\d-\d\d)_", p).group(1))
     day = re.search(r"Report_(\d{4}-\d\d-\d\d)_", f).group(1)
     return day, list(csv.DictReader(open(f, encoding="utf-8-sig")))
 
@@ -76,7 +76,7 @@ def main() -> None:
         "",
         "Meta 要求在台灣投放社會議題、選舉或政治廣告的廣告主先通過身分驗證並標示出資者，這些廣告保存在廣告檔案庫。"
         "檔案庫報告列出每個粉絲專頁與出資者組合的總花費與廣告數。"
-        f"台灣自 2019 年 11 月起共 {len(life):,} 個組合，加總 NT${total:,}（「≤100」以 0 計；報告頁顯示的總額為 NT$903,085,366）。"
+        f"台灣自 2019 年 11 月起共 {len(life):,} 個組合，加總 NT${total:,}（「≤100」以 0 計）。"
         "媒體付費推廣自己的貼文，若 Meta 判定屬於社會議題、選舉或政治類，也會列入檔案庫，所以媒體本身也出現在報告裡。"
         "讀過各媒體粉專的廣告文字，這些廣告包含兩類：推廣自己的政治新聞，以及替企業或政府機關製作的贊助內容"
         "（例如永續專題、交通安全宣導、市府消費活動）。下表的金額是兩類的合計。",
@@ -110,7 +110,7 @@ def main() -> None:
     # the latest 7 days the report offers: the final week of a campaign, if downloaded in time
     try:
         day7, d7 = load("last_7_days")
-    except IndexError:
+    except (IndexError, ValueError):
         d7 = []
     if d7:
         end = date.fromisoformat(day7)
@@ -123,6 +123,23 @@ def main() -> None:
             out.append(f"| {x['Page name']} | {x['Disclaimer']} | {nt(amount(x))} | {x['Number of ads in Library']} |")
         oa = sorted(((o, by_group(d7, ids, PAYER[o])[0]) for o, ids in FLAGSHIP.items()), key=lambda z: -z[1])
         out += ["", "同一期間各媒體（同集團）：" + "、".join(f"{o} NT${v:,}" for o, v in oa if v) + "；其餘為 0。", ""]
+
+    # the latest 30 days (e.g., covering the final campaign week and polling day)
+    try:
+        day30, d30 = load("last_30_days")
+    except (IndexError, ValueError):
+        d30 = []
+    if d30:
+        end30 = date.fromisoformat(day30)
+        start30 = date.fromordinal(end30.toordinal() - 29)
+        top30 = sorted(d30, key=lambda x: -amount(x))[:10]
+        out += [f"## 2b. 最近 30 天（{start30:%m/%d}–{end30:%m/%d}，涵蓋選戰末期與投票日）花費最多的廣告主", "",
+                f"台灣這 30 天的政治與議題廣告共 NT${sum(amount(x) for x in d30):,}，{len(d30):,} 個粉專與出資者組合。", "",
+                "| 粉專 | 出資者 | 花費 | 廣告數 |", "|---|---|---:|---:|"]
+        for x in top30:
+            out.append(f"| {x['Page name']} | {x['Disclaimer']} | {nt(amount(x))} | {x['Number of ads in Library']} |")
+        oa30 = sorted(((o, by_group(d30, ids, PAYER[o])[0]) for o, ids in FLAGSHIP.items()), key=lambda z: -z[1])
+        out += ["", "同一期間各媒體（同集團）：" + "、".join(f"{o} NT${v:,}" for o, v in oa30 if v) + "；其餘為 0。", ""]
 
     # campaign-period ads of the flagship pages, from the per-Page lists
     ads = {}

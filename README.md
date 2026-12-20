@@ -4,7 +4,7 @@
 
 [English](#english) · [繁體中文](#繁體中文)
 
-> **Status, 2 December 2026.** These are early results. The 2026 local elections were held on 28 November; §8.4 gives a first look at polling day and after. Observation continues until 28 December, and the election-period numbers may change after the model check (§8). The scores describe how news reports present each party.
+> **Status, 20 December 2026 (observation wrapped up).** The 2026 local elections were held on 28 November, and live observation ran through 20 December (wrapped up early from the original 28 December target). §8.4 and [docs/post-election-summary.md](docs/post-election-summary.md) summarise the election and the three weeks after. The scores describe how news reports present each party.
 
 ---
 
@@ -14,7 +14,7 @@
 
 This project measures how 13 Taiwanese news outlets present the Kuomintang (KMT) and the Democratic Progressive Party (DPP), month by month from 2012 to 2026, with uncertainty intervals, using only public data and methods anyone can rerun.
 
-A large language model (LLM), Gemini 3.8 Flash, reads about 14,000 articles without seeing the outlet's name and scores each party from −2 (very negative) to +2 (very positive). A small Chinese text model is then trained to imitate those scores, and it scores the remaining articles: 454,912 so far, of which 316,465 are political. A random-walk model smooths each outlet's monthly averages.
+A large language model (LLM), Gemini 3.8 Flash, reads about 14,000 articles without seeing the outlet's name and scores each party from −2 (very negative) to +2 (very positive). A small Chinese text model is then trained to imitate those scores, and it scores the remaining articles: 561,173 so far, of which 371,847 are political. A random-walk model smooths each outlet's monthly averages.
 
 The labels are checked in several ways. Each party's own press releases should read as positive for that party, and they do: 90% of KMT releases and 94% of DPP releases. Swapping the party names in an article should swap the scores; the leftover effect is 0.07 points on a 4-point scale. Three other models from different companies rank the outlets almost the same way (rank correlation 0.96–0.99).
 
@@ -76,7 +76,7 @@ The two parties are scored separately, each on its own scale. An outlet can be h
    a small Chinese model learns to imitate the LLM
                  │
                  ▼
-   it scores every sampled article (454,912)
+   it scores every sampled article (561,173)
                  │
                  ▼
    a random-walk model smooths each outlet × party × month,
@@ -285,10 +285,16 @@ Articles published after the model was trained could differ from its training da
 | | DPP | 360 | −0.034 | 0.76 | no |
 | 23 – 29 Nov | KMT | 975 | +0.065 | 0.73 | no |
 | | DPP | 1,078 | −0.051 | 0.82 | no |
+| 30 Nov – 6 Dec | KMT | 333 | +0.141 | 0.57 | yes |
+| | DPP | 319 | −0.188 | 0.65 | yes |
+| 7 – 13 Dec | KMT | 290 | +0.066 | 0.51 | yes |
+| | DPP | 310 | −0.133 | 0.61 | yes |
+| 14 – 20 Dec | KMT | 257 | +0.102 | 0.58 | yes |
+| | DPP | 262 | −0.104 | 0.72 | yes |
 
 **Table 8.1.** Drift on live articles ([docs/drift-monitor.md](docs/drift-monitor.md)).
 
-The model reads live KMT coverage about 0.1 points more favourably than the teacher does. Refitting the calibration on the live weeks was tested by holding out each week in turn. It did not reduce the shift in the held-out week, so it was not applied (§9). In the three weeks from 10 to 29 November the KMT shift was +0.059, +0.065 and +0.065, so the alert did not repeat and the calibration stays as it is. The election week was sampled at 15 articles per outlet per day. Its KMT slope (0.73) is close to the alert line; §8.4 shows what that does to the final week.
+During the campaign (10–29 November), the KMT shift stayed within the threshold (+0.059 to +0.065), though the election-week slope (0.73) was close to the alert line. In all three post-election weeks (30 November – 20 December), both parties crossed the alert threshold: the KMT slope fell to 0.51–0.58 (shift +0.066 to +0.141) and the DPP shift widened to −0.104 to −0.188 (slope 0.61–0.72). We ran leave-one-week-out linear recalibration (`scripts/recalibrate_stance.py`) across all nine post-training live batches, and it raised MAE on every held-out week (KMT 0.42–0.51 → 0.56–0.69; DPP 0.39–0.47 → 0.46–0.61). The calibration therefore stays as `tw-media-lean-v1`, and post-election weekly changes follow the teacher's own labels ([docs/post-election-summary.md](docs/post-election-summary.md)).
 
 ### 8.2 The step at the data boundary
 
@@ -357,6 +363,7 @@ The vote was on 28 November. By CNA's count, the KMT won 11 of the 22 mayor and 
 - **In the final week the two camps drew apart, mostly on the KMT side.** The decision model shows 12 of 13 outlets moving towards the DPP over 23–27 November, but the teacher's own labels on the election-week sample (15 articles per outlet per day) disagree: KMT-leaning outlets became more favourable to the KMT (+0.18), DPP-leaning outlets slightly more favourable to the DPP (−0.07), and CNA and PTS moved towards the DPP (−0.20). The model barely moved the KMT-leaning outlets (+0.03) and overstated the DPP-leaning ones (−0.31), in line with its low KMT slope that week (0.73). Groups have 91 to 402 teacher-labelled articles; the direction follows the teacher.
 - **On polling day and the day after, each camp was kinder to the other party.** DPP-leaning outlets scored the KMT 0.24 higher than over the campaign, and KMT-leaning outlets scored the DPP 0.17 higher (CTi +0.48, China Times +0.30), while scores for their own party held or fell. Coverage turned to victory and concession speeches and congratulations, and the gap between the parties narrowed at 12 of 13 outlets (PTS, with 31 articles, is the exception). Live collection lost about five hours on the evening of 29 November and recovered only part of it. Both days were a weekend, but the weekend effect (§8.3) is 0.05–0.15 for both parties, too small to explain this.
 - **The negative coverage of the other party is mostly campaign sparring.** Over the campaign, 42–44% of strongly negative reports on the rival party have titles about attacks, controversies or investigations, and about 10% mention policy, records or plans. Only 9% of all political titles are about policy. When the title is about policy, each camp's tone towards the other party is far milder (−0.10 to −0.19, against about −0.70 for attack titles). Whether this leaves voters knowing candidates' controversies better than their records needs survey data, which this project does not have.
+- **Over the three weeks after polling day (30 November – 20 December), the two media camps converged sharply under teacher labels.** Compared with the campaign (3–27 November), the average gap between KMT-leaning and DPP-leaning outlets narrowed from 1.41 to 0.83 points: KMT-leaning outlets fell from +0.55 to +0.14 (mainly KMT +0.18 → −0.14), DPP-leaning outlets moved from −0.85 to −0.69 (mainly DPP +0.43 → +0.23), and CNA and PTS stayed near zero (−0.13 → −0.16). Because the decision model drifted after the vote (§8.1), these post-election figures come from the teacher's own labels (1,325 articles; [docs/post-election-summary.md](docs/post-election-summary.md)).
 
 ## 9. What did not work
 
@@ -422,7 +429,7 @@ Two observations did not survive the checks: a peak of polarisation in July 2025
 
 ## 11. Not done yet
 
-- **Money flows (Method F).** Government procurement, government advertising, political donations and ownership records are collected ([docs/money-sources.md](docs/money-sources.md)). One finding so far: these media companies made no corporate political donations in the open records, while candidates and parties paid them about NT$638 million in 2016–2025, mostly for advertising. Money also flows from the outlets to Meta. From November 2019 to 27 November 2026, the two main Facebook pages of United Daily News (udn.com and 聯合報) have paid about NT$9.1 million for ads that Meta files under social issues, elections or politics, more than the DPP's central page (NT$5.1 million) and the KMT's (NT$2.3 million). Mirror Media (NT$3.4 million), FTV (NT$3.2 million) and SET (NT$1.7 million) follow; CNA has no such ads. The ads mix two things: paid promotion of the outlet's own political news (FTV's pages promoted campaign stories in November 2026), and sponsored content for companies and government bodies, such as sustainability features and road-safety campaigns, which Meta also files as issue ads ([docs/meta-ads.md](docs/meta-ads.md)). The event study linking money to coverage is planned for January 2027.
+- **Money flows (Method F).** Government procurement, government advertising, political donations and ownership records are collected ([docs/money-sources.md](docs/money-sources.md)). One finding so far: these media companies made no corporate political donations in the open records, while candidates and parties paid them about NT$638 million in 2016–2025, mostly for advertising. Money also flows from the outlets to Meta. From November 2019 to 17 December 2026, the two main Facebook pages of United Daily News (udn.com and 聯合報) have paid about NT$9.1 million for ads that Meta files under social issues, elections or politics, more than the DPP's central page (NT$4.9 million) and the KMT's (NT$2.3 million). Mirror Media (NT$3.4 million), FTV (NT$3.3 million) and SET (NT$1.7 million) follow; CNA has no such ads. The ads mix two things: paid promotion of the outlet's own political news (FTV's pages promoted campaign stories in November 2026), and sponsored content for companies and government bodies, such as sustainability features and road-safety campaigns, which Meta also files as issue ads ([docs/meta-ads.md](docs/meta-ads.md)). The event study linking money to coverage is planned for January 2027.
 - **Release of the model and data** on Hugging Face, and a technical report.
 - **TPP scores** from the decision model.
 - **Social platforms** in the results.
@@ -485,7 +492,7 @@ The website is the single file `docs/index.html`, served by GitHub Pages. To pre
 | §5 decision model | `scripts/train_decision_model.py`, `calibrate_stance.py`, `predict_decision_model.py`, `compare_model_cells.py` |
 | §6 checks | `scripts/swap_test.py`, `compare_jurors.py`, `compare_prompts.py`, `jury_disagreements.py`, `phrase_baseline.py`, `report_bulk.py`; `config/politicians.yaml` |
 | §7 trends | `src/twmedia/trend.py`, `scripts/fit_trends.py`, `config/events.yaml` |
-| §8 election | `scripts/monitor_drift.py`, `recalibrate_stance.py`, `check_source_switch.py`, `campaign_weeks.py`, `election_wrapup.py` |
+| §8 election | `scripts/monitor_drift.py`, `recalibrate_stance.py`, `check_source_switch.py`, `campaign_weeks.py`, `election_wrapup.py`, `post_election_summary.py` |
 | §10 website | `scripts/export_site.py`, `docs/index.html` |
 | §10.1 other patterns | `scripts/findings.py` |
 | §11 money | `scripts/money/`; Meta Ad Library: `scripts/meta_adlibrary.py`, `meta_report_download.py`, `meta_ads_report.py` |
@@ -517,13 +524,13 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
 
 **公開、可重現的研究 · 程式碼、方法與初步結果 · [網站](https://chih-kai-wang.github.io/tw-media-lean/)**
 
-> **狀態（2026 年 12 月 2 日）**：這是初步結果。2026 年九合一選舉已於 11 月 28 日投票，選後初步整理見 8.4 節；觀測持續到 12 月 28 日，選舉期間的數字在模型核對後可能改變。分數描述的是新聞怎麼呈現各政黨。
+> **狀態（2026 年 12 月 20 日，觀測結案）**：2026 年九合一選舉於 11 月 28 日投票，即時觀測原訂至 12 月 28 日，已提前於 12 月 20 日收尾結案。選戰與選後三週的整理見 8.4 節與 [docs/post-election-summary.md](docs/post-election-summary.md)。分數描述的是新聞怎麼呈現各政黨。
 
 ## 摘要
 
 本專案量化台灣 13 家新聞媒體 2012 至 2026 年間每個月如何呈現國民黨與民進黨，附不確定區間，只用公開資料與任何人都能重跑的方法。
 
-大型語言模型（LLM）Gemini 3.8 Flash 在看不到媒體名稱的情況下讀約 1.4 萬篇文章，替每個政黨打 −2（很負面）到 +2（很正面）的分數。接著訓練一個小型中文模型模仿這些分數，由它替其餘文章評分：目前共 454,912 篇，其中 316,465 篇是政治新聞。最後用隨機漫步模型平滑每家媒體的月平均。
+大型語言模型（LLM）Gemini 3.8 Flash 在看不到媒體名稱的情況下讀約 1.4 萬篇文章，替每個政黨打 −2（很負面）到 +2（很正面）的分數。接著訓練一個小型中文模型模仿這些分數，由它替其餘文章評分：目前共 561,173 篇，其中 371,847 篇是政治新聞。最後用隨機漫步模型平滑每家媒體的月平均。
 
 標籤用幾種方式檢查。各黨自己的新聞稿應該被判為對自己有利，實際上國民黨新聞稿判對 90%、民進黨新聞稿判對 94%。把文章中的黨名對調，分數應該跟著對調，剩下的偏差是 4 分量尺上的 0.07 分。另外三個不同公司的模型對媒體的排序幾乎相同（排名相關 0.96–0.99）。
 
@@ -585,7 +592,7 @@ The code is under the [MIT licence](LICENSE). The derived data and model will ca
    小型中文模型學著模仿 LLM
                  │
                  ▼
-   替所有抽樣文章評分（454,912 篇）
+   替所有抽樣文章評分（561,173 篇）
                  │
                  ▼
    隨機漫步模型平滑每個「媒體 × 政黨 × 月」，
@@ -794,10 +801,16 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 | | 民進黨 | 360 | −0.034 | 0.76 | 否 |
 | 11/23–11/29 | 國民黨 | 975 | +0.065 | 0.73 | 否 |
 | | 民進黨 | 1,078 | −0.051 | 0.82 | 否 |
+| 11/30–12/06 | 國民黨 | 333 | +0.141 | 0.57 | 是 |
+| | 民進黨 | 319 | −0.188 | 0.65 | 是 |
+| 12/07–12/13 | 國民黨 | 290 | +0.066 | 0.51 | 是 |
+| | 民進黨 | 310 | −0.133 | 0.61 | 是 |
+| 12/14–12/20 | 國民黨 | 257 | +0.102 | 0.58 | 是 |
+| | 民進黨 | 262 | −0.104 | 0.72 | 是 |
 
 **表 8.1** 即時文章上的漂移（[docs/drift-monitor.md](docs/drift-monitor.md)）。
 
-在即時新聞上，模型給國民黨的分數比老師高約 0.1 分。我們測試過用即時批次重新擬合校準，每次留下一週當測試；被留下那週的偏移沒有縮小，所以沒有套用（第 9 節）。11/10 到 11/29 三週的國民黨偏移為 +0.059、+0.065 與 +0.065，警示沒有連續出現，校準維持不變。選舉週每家每天抽 15 篇，國民黨斜率（0.73）接近警示線，對最後一週的影響見 8.4 節。
+選戰期間（11/10–11/29）國民黨偏移維持在門檻內（+0.059 至 +0.065），但選舉週斜率（0.73）已接近警示線。選後三週（11/30–12/20）兩黨皆連續觸發警示：國民黨斜率降至 0.51–0.58（偏移 +0.066 至 +0.141），民進黨偏移擴大為 −0.104 至 −0.188（斜率 0.61–0.72）。我們以 9 個即時批次執行 `scripts/recalibrate_stance.py` 逐週留出驗證，結果每一週的平均絕對差（MAE）均升高（國民黨 0.42–0.51 → 0.56–0.69；民進黨 0.39–0.47 → 0.46–0.61）。因此維持 `tw-media-lean-v1` 原校準，選後週變化以老師模型的直接標註結果為準（[docs/post-election-summary.md](docs/post-election-summary.md)）。
 
 ### 8.2 資料分界上的跳動
 
@@ -866,6 +879,7 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 - **最後一週，兩個陣營的距離拉大，主要在偏國民黨的一側。** 依決策模型，11 月 23–27 日 13 家中有 12 家往民進黨方向移動；但選舉週抽給老師模型的文章（每家每天 15 篇），用老師自己的標籤算，偏國民黨的媒體更偏國民黨（+0.18），偏民進黨的媒體略為更偏民進黨（−0.07），中央社與公視往民進黨移動（−0.20）。決策模型給偏國民黨媒體的變化幾乎沒有（+0.03），給偏民進黨媒體的則過大（−0.31），和它這一週偏低的國民黨斜率（0.73）一致。每組有 91 到 402 篇老師標註，方向以老師的標籤為準。
 - **投票日與隔天，各陣營對另一黨變得友善。** 偏民進黨的媒體給國民黨的分數比選戰期間高 0.24 分，偏國民黨的媒體給民進黨高 0.17 分（中天 +0.48、中國時報 +0.30），對自己偏好政黨的分數持平或下降。報導轉向勝選感言、敗選致詞與互相祝賀，13 家中有 12 家的兩黨分數差縮小（公視例外，只有 31 篇）。11 月 29 日晚間約五小時的即時收集中斷，事後只補回一部分。這兩天是週末，但週末效應（8.3 節）兩黨都只有 0.05–0.15 分，解釋不了這麼大的變化。
 - **對另一黨的負面報導，主要是選戰中的攻防與爭議。** 選戰期間，對另一黨強烈負面的報導，42–44% 的標題是攻防、爭議或偵辦，提到政見、政績或規劃的約一成；全部政治新聞的標題只有 9% 談政見。標題談政見時，各陣營對另一黨的語氣溫和得多（−0.10 到 −0.19，攻防類標題約 −0.70）。選民是否因此比較熟悉候選人的爭議、比較不熟悉政績，需要調查資料才能檢驗，本研究沒有這類資料。
+- **選後三週（11/30–12/20），老師標籤顯示兩陣營明顯收斂。** 相較選戰期間（11/03–11/27），偏國民黨媒體與偏民進黨媒體的平均差距由 1.41 分縮小至 0.83 分：偏國民黨媒體從 +0.55 降至 +0.14（主因國民黨 +0.18 → −0.14），偏民進黨媒體從 −0.85 移至 −0.69（主因民進黨 +0.43 → +0.23），中央社與公視幾乎持平（−0.13 → −0.16）。由於決策模型在選後三週觸發漂移警示（8.1 節），這段期間的變化以老師模型的直接標註為準（1,325 篇；[docs/post-election-summary.md](docs/post-election-summary.md)）。
 
 ## 9. 沒有用的做法
 
@@ -931,7 +945,7 @@ x = c + d\,t \quad\Rightarrow\quad \text{校正分數} = \frac{x - c}{d} \qquad 
 
 ## 11. 還沒完成的部分
 
-- **資金關聯（方法 F）。** 政府採購、政策宣導、政治獻金與所有權資料已經收集（[docs/money-sources.md](docs/money-sources.md)）。目前的一項發現：在公開紀錄中，這些媒體公司沒有營利事業政治獻金；反方向，2016–2025 年候選人與政黨付給它們約 6.38 億元，以宣傳支出為主。媒體也付錢給 Meta：2019 年 11 月到 2026 年 11 月 27 日，聯合報的兩個主要粉專（udn.com 聯合新聞網、聯合報）在被 Meta 歸為社會議題、選舉或政治類的廣告上花了約 910 萬元，多於民進黨中央粉專（約 511 萬元）與國民黨中央粉專（約 228 萬元）。其次是鏡週刊（約 340 萬元）、民視（約 319 萬元）、三立（約 168 萬元）；中央社沒有這類廣告。這些廣告包含兩類：媒體付費推廣自己的政治新聞（例如民視在 2026 年 11 月推廣選舉新聞），以及替企業或政府機關製作的贊助內容（例如永續專題、交通安全宣導），後者也被 Meta 歸為議題廣告（[docs/meta-ads.md](docs/meta-ads.md)）。連結資金與報導的事件研究預計 2027 年 1 月進行。
+- **資金關聯（方法 F）。** 政府採購、政策宣導、政治獻金與所有權資料已經收集（[docs/money-sources.md](docs/money-sources.md)）。目前的一項發現：在公開紀錄中，這些媒體公司沒有營利事業政治獻金；反方向，2016–2025 年候選人與政黨付給它們約 6.38 億元，以宣傳支出為主。媒體也付錢給 Meta：2019 年 11 月到 2026 年 12 月 17 日，聯合報的兩個主要粉專（udn.com 聯合新聞網、聯合報）在被 Meta 歸為社會議題、選舉或政治類的廣告上花了約 910 萬元，多於民進黨中央粉專（約 491 萬元）與國民黨中央粉專（約 229 萬元）。其次是鏡週刊（約 342 萬元）、民視（約 325 萬元）、三立（約 168 萬元）；中央社沒有這類廣告。這些廣告包含兩類：媒體付費推廣自己的政治新聞（例如民視在 2026 年 11 月推廣選舉新聞），以及替企業或政府機關製作的贊助內容（例如永續專題、交通安全宣導），後者也被 Meta 歸為議題廣告（[docs/meta-ads.md](docs/meta-ads.md)）。連結資金與報導的事件研究預計 2027 年 1 月進行。
 - 在 Hugging Face **公開模型與資料**，以及技術報告。
 - 決策模型的**民眾黨分數**。
 - 把**社群平台**納入結果。
@@ -994,7 +1008,7 @@ uv run python scripts/export_site.py      # 寫出 docs/assets/trends.json
 | 第 5 節 決策模型 | `scripts/train_decision_model.py`、`calibrate_stance.py`、`predict_decision_model.py`、`compare_model_cells.py` |
 | 第 6 節 檢驗 | `scripts/swap_test.py`、`compare_jurors.py`、`compare_prompts.py`、`jury_disagreements.py`、`phrase_baseline.py`、`report_bulk.py`；`config/politicians.yaml` |
 | 第 7 節 趨勢 | `src/twmedia/trend.py`、`scripts/fit_trends.py`、`config/events.yaml` |
-| 第 8 節 選舉 | `scripts/monitor_drift.py`、`recalibrate_stance.py`、`check_source_switch.py`、`campaign_weeks.py`、`election_wrapup.py` |
+| 第 8 節 選舉 | `scripts/monitor_drift.py`、`recalibrate_stance.py`、`check_source_switch.py`、`campaign_weeks.py`、`election_wrapup.py`、`post_election_summary.py` |
 | 第 10 節 網站 | `scripts/export_site.py`、`docs/index.html` |
 | 第 10.1 節 其他規律 | `scripts/findings.py` |
 | 第 11 節 資金 | `scripts/money/`；Meta 廣告檔案庫：`scripts/meta_adlibrary.py`、`meta_report_download.py`、`meta_ads_report.py` |
